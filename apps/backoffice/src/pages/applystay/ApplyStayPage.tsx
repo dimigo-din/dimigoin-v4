@@ -1,7 +1,6 @@
 import { TZDate } from "@date-fns/tz";
 import { format } from "date-fns";
 import { useEffect, useRef, useState } from "react";
-import { flushSync } from "react-dom";
 import styled from "styled-components";
 import { type PersonalInformation } from "../../api/auth.ts";
 import {
@@ -23,26 +22,24 @@ import { type User } from "../../api/user.ts";
 import CheckBox from "../../components/CheckBox.tsx";
 import Loading from "../../components/Loading.tsx";
 import SearchStudent from "../../components/SearchStudent.tsx";
-import SelectionDialog from "../../components/SelectionDialog.tsx";
 import {
+  UIBadge,
   UIButton,
-  UIButtonGroup,
   UIChipGroup,
   UIField,
-  UIHeader,
   UIIcon,
+  UIIconButton,
   UIInput,
   UISectionHeader,
   UISegmentedControl,
-  UISelectField,
+  UISelect,
   UITextButton,
-  UIValueList,
 } from "../../components/ui";
-import { EmptyState, Panel } from "../../layouts/PageLayout.tsx";
+import { EmptyState } from "../../layouts/PageLayout.tsx";
 import { useToast } from "../../providers/ToastProvider.tsx";
-import { typo } from "../../styles/mixins.ts";
+import { interaction, typo } from "../../styles/mixins.ts";
 import { makeid } from "../../utils/makeid.ts";
-import { sha256 } from "../../utils/sha256.ts";
+import { seatLayoutToPng } from "../../utils/seatLayout2png.ts";
 import { ExportStayAppliesToExcel } from "../../utils/stay2excel.ts";
 import { stay2excel } from "../../utils/stay2format.ts";
 import { stay2pdf } from "../../utils/stay2pdf.ts";
@@ -52,59 +49,60 @@ const Wrapper = styled.div`
   height: 100%;
   width: 100%;
 
-  display: flex;
-  align-items: stretch;
+  display: grid;
+  grid-template-columns: minmax(400px, 42%) minmax(0, 1fr);
   gap: ${({ theme }) => theme.Component.Spacing[550]};
   padding: ${({ theme }) => theme.Component.Spacing[550]};
-  overflow-y: auto;
 
   @media (max-width: 1200px) {
-    gap: ${({ theme }) => theme.Component.Spacing[400]};
-    padding: ${({ theme }) => theme.Component.Spacing[400]};
-  }
-
-  @media (max-width: 900px) {
+    grid-template-columns: minmax(0, 1fr);
     height: auto;
     min-height: 100%;
-    flex-direction: column;
+    overflow-y: auto;
+    gap: ${({ theme }) => theme.Component.Spacing[400]};
     padding: ${({ theme }) => theme.Component.Spacing[300]};
   }
 `;
 
-const StayApplyContainer = styled.div`
-  height: 100%;
-  width: 62%;
+const LeftColumn = styled.div`
   min-width: 0;
-
-  display: flex;
-  flex-direction: column;
-  gap: ${({ theme }) => theme.Component.Spacing[200]};
-  padding: ${({ theme }) => theme.Component.Spacing[300]};
-
-  background-color: ${({ theme }) => theme.Colors.Background.Standard.Secondary};
-  border-radius: ${({ theme }) => theme.Component.Radius[400]};
-  overflow-y: auto;
-
-  @media (max-width: 900px) {
-    width: 100%;
-    height: auto;
-    min-height: 340px;
-  }
-`;
-
-const ControllerContainer = styled.div`
-  flex: 1;
-  min-width: 0;
-
+  min-height: 0;
   display: flex;
   flex-direction: column;
   gap: ${({ theme }) => theme.Component.Spacing[400]};
-  overflow-y: auto;
+`;
 
-  @media (max-width: 900px) {
-    height: auto;
-    overflow: visible;
-  }
+/** 회색 영역 (Background/Secondary) */
+const Area = styled.section`
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: ${({ theme }) => theme.Component.Spacing[300]};
+  padding: ${({ theme }) => theme.Component.Spacing[500]};
+  border-radius: ${({ theme }) => theme.Component.Radius[600]};
+  background-color: ${({ theme }) => theme.Colors.Background.Standard.Secondary};
+`;
+
+const ListArea = styled(Area)`
+  flex: 1 1 auto;
+  min-height: 280px;
+`;
+
+/** 흰 카드 (회색 영역 안) */
+const Card = styled.div`
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: ${({ theme }) => theme.Component.Spacing[300]};
+  padding: ${({ theme }) => `${theme.Component.Spacing[400]} ${theme.Component.Spacing[500]}`};
+  border-radius: ${({ theme }) => theme.Component.Radius[400]};
+  background-color: ${({ theme }) => theme.Colors.Components.Fill.Standard.Primary};
+`;
+
+const CardTitle = styled.h3`
+  margin: 0;
+  color: ${({ theme }) => theme.Colors.Content.Standard.Primary};
+  ${typo("Callout", "strong")}
 `;
 
 const Row = styled.div`
@@ -123,28 +121,105 @@ const Grow = styled.div`
   min-width: 0;
 `;
 
-// ─── Dialog ───────────────────────────────────────────────────────────────────
-
-const StayApplyDetail = styled.div`
+const FilterBox = styled.div`
   display: flex;
   flex-direction: column;
-  gap: ${({ theme }) => theme.Component.Spacing[400]};
-  height: 100%;
-  min-height: 0;
-  color: ${({ theme }) => theme.Colors.Content.Standard.Primary};
+  gap: ${({ theme }) => theme.Component.Spacing[200]};
+  padding: ${({ theme }) => theme.Component.Spacing[300]};
+  border-radius: ${({ theme }) => theme.Component.Radius[400]};
+  background-color: ${({ theme }) => theme.Colors.Components.Fill.Standard.Primary};
 `;
 
-const StayApplyHeader = styled.div`
+const ApplicantList = styled.div`
+  flex: 1 1 auto;
+  min-height: 0;
   display: flex;
-  justify-content: space-between;
+  flex-direction: column;
+  gap: ${({ theme }) => theme.Component.Spacing[150]};
+  overflow-y: auto;
+  margin-right: -${({ theme }) => theme.Component.Spacing[200]};
+  padding-right: ${({ theme }) => theme.Component.Spacing[200]};
+`;
+
+const ApplicantRow = styled.button<{ $selected: boolean }>`
+  flex-shrink: 0;
+  width: 100%;
+  min-height: 52px;
+  display: flex;
+  align-items: center;
+  gap: ${({ theme }) => theme.Component.Spacing[200]};
+  padding: ${({ theme }) => `${theme.Component.Spacing[200]} ${theme.Component.Spacing[400]} ${theme.Component.Spacing[200]} ${theme.Component.Spacing[500]}`};
+  border: 0;
+  border-radius: ${({ theme }) => theme.Component.Radius[400]};
+  text-align: left;
+  cursor: pointer;
+  color: ${({ theme }) => theme.Colors.Content.Standard.Primary};
+  background-color: ${({ theme }) => theme.Colors.Components.Fill.Standard.Primary};
+  box-shadow: inset 0 0 0 ${({ $selected }) => ($selected ? "2px" : "0px")}
+    ${({ theme }) => theme.Colors.Core.Brand.Primary};
+  ${interaction()}
+
+  > span:first-child {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    ${typo("Callout", "strong")}
+  }
+`;
+
+const BadgeSlot = styled.span`
+  flex-shrink: 0;
+  display: inline-flex;
+  gap: ${({ theme }) => theme.Component.Spacing[100]};
+`;
+
+const EditorArea = styled(Area)`
+  position: relative;
+  min-height: 0;
+  overflow-y: auto;
+  padding-bottom: 0;
+
+  @media (max-width: 1200px) {
+    overflow: visible;
+  }
+`;
+
+const EditorHeader = styled(Card)`
+  flex-direction: row;
   align-items: center;
   flex-wrap: wrap;
+`;
+
+const EditorTitle = styled.h2`
+  margin: 0;
+  color: ${({ theme }) => theme.Colors.Content.Standard.Primary};
+  ${typo("Headline", "strong")}
+`;
+
+const EditorActions = styled.div`
+  margin-left: auto;
+  display: flex;
+  gap: ${({ theme }) => theme.Component.Spacing[200]};
+`;
+
+const EditorEmpty = styled.div`
+  flex: 1 1 auto;
+  min-height: 320px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
   gap: ${({ theme }) => theme.Component.Spacing[300]};
+  color: ${({ theme }) => theme.Colors.Content.Standard.Tertiary};
+  text-align: center;
+  ${typo("Callout", "regular")}
 `;
 
 const SeatBox = styled.div`
   flex: 0 0 auto;
-  height: 35dvh;
+  height: 260px;
   width: 100%;
   padding: ${({ theme }) => theme.Component.Spacing[200]};
   background-color: ${({ theme }) => theme.Colors.Background.Standard.Secondary};
@@ -216,23 +291,14 @@ const SeatDivider = styled.div`
   background-color: ${({ theme }) => theme.Colors.Line.Divider};
 `;
 
-const OutingBox = styled.div`
-  flex: 1 1 auto;
-  min-height: 0;
-  display: flex;
-  flex-direction: column;
-  gap: ${({ theme }) => theme.Component.Spacing[300]};
-  overflow-y: auto;
-`;
-
 const OutingCard = styled.div`
   flex-shrink: 0;
   display: flex;
   flex-direction: column;
   gap: ${({ theme }) => theme.Component.Spacing[300]};
-  padding: ${({ theme }) => theme.Component.Spacing[400]};
+  padding: ${({ theme }) => `${theme.Component.Spacing[400]} ${theme.Component.Spacing[500]}`};
   border-radius: ${({ theme }) => theme.Component.Radius[400]};
-  background-color: ${({ theme }) => theme.Colors.Background.Standard.Secondary};
+  background-color: ${({ theme }) => theme.Colors.Components.Fill.Standard.Primary};
 
   input[type="datetime-local"]::-webkit-calendar-picker-indicator,
   input[type="date"]::-webkit-calendar-picker-indicator {
@@ -281,6 +347,45 @@ const RangeLabel = styled.span`
   ${typo("Callout", "regular")}
 `;
 
+const OutingFooter = styled.div`
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: ${({ theme }) => theme.Component.Spacing[300]};
+`;
+
+const SaveBar = styled.div`
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  margin: auto -${({ theme }) => theme.Component.Spacing[200]} 0;
+  padding: ${({ theme }) => `${theme.Component.Spacing[300]} ${theme.Component.Spacing[200]} ${theme.Component.Spacing[500]}`};
+  background: linear-gradient(
+    to bottom,
+    transparent,
+    ${({ theme }) => theme.Colors.Background.Standard.Secondary} 24px
+  );
+`;
+
+const SaveBarInner = styled.div`
+  display: flex;
+  align-items: center;
+  gap: ${({ theme }) => theme.Component.Spacing[300]};
+  padding: ${({ theme }) => `${theme.Component.Spacing[300]} ${theme.Component.Spacing[300]} ${theme.Component.Spacing[300]} ${theme.Component.Spacing[500]}`};
+  border-radius: ${({ theme }) => theme.Component.Radius[400]};
+  border: 1px solid ${({ theme }) => theme.Colors.Line.Outline};
+  background-color: ${({ theme }) => theme.Colors.Components.Fill.Standard.Primary};
+  box-shadow: ${({ theme }) => theme.Component.Shadow.floating};
+  color: ${({ theme }) => theme.Colors.Content.Standard.Primary};
+  ${typo("Callout", "regular")}
+
+  > span {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+`;
+
 function ApplyStayPage() {
   const KST_TZ = "Asia/Seoul";
   // Convert an ISO UTC string (e.g., "2025-09-07T12:00:00Z") to a local input value for <input type="datetime-local">
@@ -301,7 +406,6 @@ function ApplyStayPage() {
   /** 하루종일 ↔ 시간 지정 전환 시 이전 시간 값을 복원하기 위한 메모 (외출 id별) */
   const outingRangeMemo = useRef<Record<string, { from: string | null; to: string | null }>>({});
 
-  const [isClosing, setIsClosing] = useState<boolean>(false);
   const [filterText, setFilterText] = useState<string>("");
   const [filterState, setFilterState] = useState<boolean | null | undefined>(undefined);
   const [filterGrade, setFilterGrade] = useState<boolean | null | undefined>(undefined);
@@ -316,7 +420,8 @@ function ApplyStayPage() {
   const [stayApplies, setStayApplies] = useState<StayApply[] | null>(null);
 
   const [selectedApply, setSelectedApply] = useState<StayApply | null>(null);
-  const [selectedApplyChecksum, setSelectedApplyChecksum] = useState<string | null>(null);
+  const [editorSnapshot, setEditorSnapshot] = useState<string | null>(null);
+  const [showFilters, setShowFilters] = useState(false);
   const [selectedApplySeat, setSelectedApplySeat] = useState<boolean | null>(null);
 
   const [currentSelectedFileOutput, setCurrentSelectedFileOutput] = useState<string>("");
@@ -393,115 +498,76 @@ function ApplyStayPage() {
       });
   };
 
-  const close = (callback?: () => void, bypass?: boolean) => {
-    const closeAction = () => {
-      setIsClosing(true);
-      setTimeout(() => {
-        flushSync(() => {
-          setIsClosing(false);
-          setSelectedApply(null);
-          setSelectedApplyChecksum(null);
-          setStayApplies((p) => p!.filter((a) => a.id !== "new"));
-        });
+  /** 편집 패널에 불러온 시점의 내용 (변경 여부 비교용) */
+  const snapshotOf = (apply: StayApply) =>
+    JSON.stringify({ seat: apply.stay_seat, outing: apply.outing });
+  const isNew = selectedApply?.id === "new";
+  const isDirty = selectedApply !== null && (isNew || editorSnapshot !== snapshotOf(selectedApply));
 
-        if (callback) {
-          // 상태 변경이 완전히 반영될 때까지 충분히 기다린 후 콜백 실행
-          setTimeout(() => callback(), 100);
-        }
-      }, 300);
-    };
-
-    if (!selectedApply) return;
-
-    if (bypass) {
-      closeAction();
-      return;
-    }
-
-    const merged =
-      selectedApply.stay_seat +
-      selectedApply.outing
-        .map((a) =>
-          Object.keys(a)
-            .map((k) => String(a[k as keyof typeof a]))
-            .join(""),
-        )
-        .join("");
-    sha256(merged).then((data) => {
-      if (
-        data !== selectedApplyChecksum &&
-        !confirm("수정사항이 존재합니다. 정말로 닫으시겠습니까?")
-      )
-        return;
-      else {
-        closeAction();
-      }
-    });
-  };
+  const confirmDiscard = () =>
+    !isDirty || window.confirm("저장하지 않은 변경사항이 있습니다. 변경사항을 버릴까요?");
 
   const isSeatInLayout = (seat: string): boolean => {
     if (!seatLayout) return false;
     const letter = seat.charAt(0);
-    const num = parseInt(seat.slice(1));
+    const num = parseInt(seat.slice(1), 10);
     return [...seatLayout.left_columns, ...seatLayout.right_columns].some(
       (col) => col.name === letter && num >= 1 && num <= col.max_row,
     );
   };
 
+  /** 편집 패널에 신청을 불러옵니다. (깊은 복사본을 편집) */
+  const loadEditor = (apply: StayApply | null) => {
+    if (!apply) {
+      setSelectedApply(null);
+      setEditorSnapshot(null);
+      return;
+    }
+    const copy: StayApply = JSON.parse(JSON.stringify(apply));
+    setSelectedApply(copy);
+    setEditorSnapshot(snapshotOf(copy));
+    setSelectedApplySeat(copy.id === "new" ? true : isSeatInLayout(copy.stay_seat));
+  };
+
   const openEditor = (apply: StayApply) => {
-    // 현재 선택된 에디터가 없으면 바로 열기
-    if (selectedApply === null) {
-      // 깊은 복사로 완전히 독립적인 객체 생성
-      const applyCopy = JSON.parse(JSON.stringify(apply));
+    if (selectedApply?.id === apply.id) return;
+    if (!confirmDiscard()) return;
+    loadEditor(apply);
+  };
 
-      const merged =
-        applyCopy.stay_seat +
-        applyCopy.outing
-          // eslint-disable-next-line @typescript-eslint/ban-ts-comment
-          // @ts-expect-error
-          .map((a) =>
-            Object.keys(a)
-              .map((k) => String(a[k]))
-              .join(""),
-          )
-          .join("");
-
-      sha256(merged).then((data) => {
-        setSelectedApplyChecksum(data);
-        setSelectedApply(applyCopy);
-        setSelectedApplySeat(applyCopy.id === "new" ? true : isSeatInLayout(applyCopy.stay_seat));
-      });
+  const revertEditor = () => {
+    if (!selectedApply) return;
+    if (isNew) {
+      loadEditor(null);
       return;
     }
+    const original = stayApplies?.find((a) => a.id === selectedApply.id);
+    loadEditor(original ?? null);
+  };
 
-    // 같은 탭을 다시 클릭한 경우
-    if (selectedApply.id === apply.id) {
-      close();
-      return;
-    }
-
-    const merged =
-      selectedApply.stay_seat +
-      selectedApply.outing.map((a) => Object.values(a).map(String).join("")).join("");
-    sha256(merged).then((data) => {
-      if (data !== selectedApplyChecksum) {
-        if (confirm("다른 열림 탭에 수정사항이 존재합니다. 정말로 닫으시겠습니까?")) {
-          // 무한 반복 방지를 위해 새로운 함수로 에디터 열기
-          const openNewEditor = (targetApply: StayApply) => {
-            const newMerged =
-              targetApply.stay_seat +
-              targetApply.outing.map((a) => Object.values(a).map(String).join("")).join("");
-            sha256(newMerged).then((newData) => {
-              setSelectedApplyChecksum(newData);
-              setSelectedApply(targetApply);
-            });
-          };
-          close(() => openNewEditor(apply));
-        }
-      } else {
-        close(() => openEditor(apply));
-      }
-    });
+  const addOuting = () => {
+    setSelectedApply((p) =>
+      p
+        ? {
+            ...p,
+            outing: [
+              ...p.outing,
+              {
+                id: makeid(10),
+                reason: "",
+                breakfast_cancel: false,
+                lunch_cancel: false,
+                dinner_cancel: false,
+                from: "",
+                to: "",
+                outing_date: null,
+                approved: true,
+                audit_reason: "",
+              } as Outing,
+            ],
+          }
+        : p,
+    );
   };
 
   const edit = () => {
@@ -550,8 +616,7 @@ function ApplyStayPage() {
           showToast("성공했습니다.", "info");
           setNameLoading(false);
           setNameResults([]);
-          setSelectedApply(null);
-          setSelectedApplyChecksum(null);
+          loadEditor(null);
           updateScreen();
         })
         .catch((e) => {
@@ -595,7 +660,8 @@ function ApplyStayPage() {
     })
       .then(() => {
         showToast("성공했습니다.", "info");
-        close(undefined, true);
+        // 저장된 내용을 새 기준으로 삼아 패널은 그대로 유지
+        setEditorSnapshot(snapshotOf(selectedApply));
         updateScreen();
       })
       .catch((e) => {
@@ -605,18 +671,17 @@ function ApplyStayPage() {
   };
 
   const deleteApply = (id: string) => {
-    if (!confirm("정말 삭제하시겠습니까?")) return;
-
     if (id === "new") {
-      close(undefined, true);
-      updateScreen();
+      loadEditor(null);
       return;
     }
+
+    if (!confirm("정말 삭제하시겠습니까?")) return;
 
     deleteStayApply(id)
       .then(() => {
         showToast("성공했습니다.", "info");
-        close(undefined, true);
+        loadEditor(null);
         updateScreen();
       })
       .catch((e) => {
@@ -659,328 +724,383 @@ function ApplyStayPage() {
     return () => clearTimeout(timeout);
   }, [selectedApply]);
 
+  const applicantLabel = (a: StayApply) =>
+    `${a.user.grade}${a.user.class}${("0" + a.user.number).slice(-2)} ${a.user.name}`;
+
+  const filtersActive =
+    filterGrade !== undefined || filterGender !== undefined || filterState !== undefined;
+
+  const filteredApplies = (stayApplies ?? []).filter(
+    (a) =>
+      applicantLabel(a).indexOf(filterText) !== -1 &&
+      (filterState === undefined || a.outing.some((o) => o.approved === filterState)) &&
+      (filterGrade === undefined ||
+        (filterGrade === true && a.user.grade === 1) ||
+        (filterGrade === null && a.user.grade === 2) ||
+        (filterGrade === false && a.user.grade === 3)) &&
+      (filterGender === undefined ||
+        (filterGender === true && a.user.gender === "male") ||
+        (filterGender === false && a.user.gender === "female")),
+  );
+
+  const seatBadge = (apply: StayApply) => {
+    const seat = apply.stay_seat;
+    if (seat && seat !== "null" && isSeatInLayout(seat))
+      return <UIBadge tone="Accent">{seat}</UIBadge>;
+    return <UIBadge tone="Grayscale">{seat && seat !== "null" ? seat : "좌석 미선택"}</UIBadge>;
+  };
+
+  /** 외출 처리 상태 요약: 대기가 하나라도 있으면 대기 → 반려 → 허가 */
+  const outingBadge = (apply: StayApply) => {
+    if (apply.outing.length === 0) return null;
+    if (apply.outing.some((o) => o.approved === null))
+      return <UIBadge tone="Warning">대기</UIBadge>;
+    if (apply.outing.some((o) => o.approved === false))
+      return <UIBadge tone="Negative">반려</UIBadge>;
+    return <UIBadge tone="Positive">허가</UIBadge>;
+  };
+
+  const runExport = async () => {
+    const exportApplies = stayApplies?.filter(
+      (apply) =>
+        apply.id !== "new" &&
+        (filterGender === undefined || apply.user.gender === (filterGender ? "male" : "female")),
+    );
+    if (currentSelectedFileOutput === "") {
+      showToast("내보내기 형식을 선택하세요.", "danger");
+      return;
+    }
+    if (!exportApplies || !currentStay) {
+      showToast("내보낼 데이터가 없습니다.", "warning");
+      return;
+    }
+    await updateScreen();
+    if (currentSelectedFileOutput === "in") {
+      ExportStayAppliesToExcel(currentStay, exportApplies);
+    } else if (currentSelectedFileOutput === "out") {
+      stay2excel(exportApplies, currentStay, { masking: true });
+    } else if (currentSelectedFileOutput === "out_pdf") {
+      stay2pdf(
+        exportApplies,
+        currentStay,
+        { masking: true },
+        `외부용 잔류 현황 (${currentStay.stay_from} ~ ${currentStay.stay_to}).pdf`,
+      );
+    } else if (currentSelectedFileOutput === "dorm") {
+      stay2excel(exportApplies, currentStay, { masking: false });
+    } else if (currentSelectedFileOutput === "seat") {
+      if (!seatLayout) {
+        showToast("좌석 정보를 불러오는 중입니다.", "warning");
+        return;
+      }
+      const dataUrl = await seatLayoutToPng(seatLayout, currentStay, exportApplies);
+      const link = document.createElement("a");
+      link.href = dataUrl;
+      link.download = `${currentStay.name} 좌석 배치도.png`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    }
+  };
+
   return (
     <Wrapper>
-      <StayApplyContainer>
-        <UISectionHeader
-          size="Small"
-          leftIcon="home_work"
-          title="잔류 신청자"
-          value={stayApplies ? `${stayApplies.length}명` : undefined}
-        />
-        {stayApplies ? (
-          stayApplies.length > 0 ? (
-            stayApplies
-              .filter(
-                (a) =>
-                  `${a.user.grade}${a.user.class}${("0" + a.user.number).slice(-2)} ${a.user.name}`.indexOf(
-                    filterText,
-                  ) !== -1 &&
-                  (filterState === undefined || a.outing.some((o) => o.approved === filterState)) &&
-                  (filterGrade === undefined ||
-                    (filterGrade === true && a.user.grade === 1) ||
-                    (filterGrade === null && a.user.grade === 2) ||
-                    (filterGrade === false && a.user.grade === 3)) &&
-                  (filterGender === undefined ||
-                    (filterGender === true && a.user.gender === "male") ||
-                    (filterGender === false && a.user.gender === "female")),
-              )
-              .map((apply) => (
-                <UIValueList
-                  key={apply.id}
-                  tone={selectedApply?.id === apply.id ? "Active" : "Outlined"}
-                  title={`${apply.user.grade}${apply.user.class}${("0" + apply.user.number).slice(-2)} ${apply.user.name}`}
-                  content={`${apply.stay_seat} · 외출 ${apply.outing.length}건`}
-                  onClick={() => openEditor(apply)}
-                />
-              ))
-          ) : (
-            <EmptyState>신청자가 없습니다.</EmptyState>
-          )
-        ) : (
-          <Loading />
-        )}
-      </StayApplyContainer>
-      <ControllerContainer>
-        <Panel>
-          <UISectionHeader size="Small" leftIcon="calendar_month" title="잔류 일정" />
-          <UISelectField
+      <LeftColumn>
+        <ListArea>
+          <UISelect
             aria-label="잔류 일정"
+            leadingIcon="calendar_month"
             value={String(currentStayIndex)}
+            disabled={stayList === null}
             onChange={(e) => {
-              close();
-              setCurrentStayIndex(parseInt(e.target.value));
+              if (!confirmDiscard()) return;
+              loadEditor(null);
+              setCurrentStayIndex(parseInt(e.target.value, 10));
             }}
             options={
               stayList !== null
-                ? stayList.map((apply, index) => ({
+                ? stayList.map((stay, index) => ({
                     value: String(index),
-                    label: `${apply.name} (${apply.stay_from} ~ ${apply.stay_to})`,
+                    label: `${stay.name} (${stay.stay_from} ~ ${stay.stay_to})`,
                   }))
                 : [{ value: "0", label: "불러오는 중..." }]
             }
           />
-        </Panel>
-        <Panel>
-          <UISectionHeader size="Small" leftIcon="person" title="잔류 신청 추가" />
-          <SearchStudent
-            setNewUser={setNewUser}
-            nameResults={nameResults}
-            setNameResults={setNameResults}
-            nameLoading={nameLoading}
-            setNameLoading={setNameLoading}
-            nameSearch={nameSearch}
-            setNameSearch={setNameSearch}
-          />
-          <UIButton
-            disabled={newUser === null}
-            fullWidth
-            leadingIcon="add"
-            onClick={() => {
-              const newApply = {
-                id: "new",
-                stay_seat: "null",
-                outing: [],
-                user: newUser,
-              } as unknown as StayApply;
-              setSelectedApply(newApply);
-            }}
-          >
-            잔류 신청 추가하기
-          </UIButton>
-        </Panel>
-        <Panel>
-          <UISectionHeader size="Small" leftIcon="search" title="잔류자 검색" />
-          <UIInput
-            leadingIcon="search"
-            aria-label="잔류자 검색"
-            placeholder="검색할 학생명을 입력하세요."
-            value={filterText}
-            onChange={(e) => setFilterText(e.target.value)}
-            onClear={() => setFilterText("")}
-          />
-          <UIChipGroup
-            items={[
-              {
-                label: `1학년 (${stayApplies?.filter((apply) => apply.user.grade === 1).length || 0}건)`,
-                value: "1",
-              },
-              {
-                label: `2학년 (${stayApplies?.filter((apply) => apply.user.grade === 2).length || 0}건)`,
-                value: "2",
-              },
-              {
-                label: `3학년 (${stayApplies?.filter((apply) => apply.user.grade === 3).length || 0}건)`,
-                value: "3",
-              },
-              { label: `모두 (${stayApplies?.length || 0}건)`, value: "all" },
-            ]}
-            value={gradeSegmentValue}
-            onChange={(value) => {
-              setFilterGrade(
-                value === "1" ? true : value === "2" ? null : value === "3" ? false : undefined,
-              );
-            }}
-          />
-          <UIChipGroup
-            items={[
-              {
-                label: `남자 (${stayApplies?.filter((apply) => apply.user.gender === "male").length || 0}건)`,
-                value: "male",
-              },
-              {
-                label: `여자 (${stayApplies?.filter((apply) => apply.user.gender === "female").length || 0}건)`,
-                value: "female",
-              },
-              { label: `모두 (${stayApplies?.length || 0}건)`, value: "all" },
-            ]}
-            value={genderSegmentValue}
-            onChange={(value) => {
-              setFilterGender(value === "male" ? true : value === "female" ? false : undefined);
-            }}
-          />
-        </Panel>
-        <Panel>
-          <UISectionHeader size="Small" leftIcon="filter" title="외출 검색" />
-          <UIChipGroup
-            items={[
-              {
-                label: `허가 (${stayApplies?.reduce((count, apply) => count + apply.outing.filter((outing) => outing.approved === true).length, 0) || 0}건)`,
-                value: "approved",
-              },
-              {
-                label: `검토 (${stayApplies?.reduce((count, apply) => count + apply.outing.filter((outing) => outing.approved === null).length, 0) || 0}건)`,
-                value: "review",
-              },
-              {
-                label: `불허 (${stayApplies?.reduce((count, apply) => count + apply.outing.filter((outing) => outing.approved === false).length, 0) || 0}건)`,
-                value: "rejected",
-              },
-              {
-                label: `모두 (${stayApplies?.reduce((count, apply) => count + apply.outing.length, 0) || 0}건)`,
-                value: "all",
-              },
-            ]}
-            value={stateSegmentValue}
-            onChange={(value) => {
-              setFilterState(
-                value === "approved"
-                  ? true
-                  : value === "review"
-                    ? null
-                    : value === "rejected"
-                      ? false
-                      : undefined,
-              );
-            }}
-          />
-        </Panel>
-        <Panel>
-          <UISectionHeader size="Small" leftIcon="door_front" title="잔류장소 일괄 이동" />
-          <Row>
-            <Grow style={{ flex: "0 0 140px" }}>
-              <UISelectField
-                aria-label="학년"
-                value={currentSeatChangeGrade ? String(currentSeatChangeGrade) : ""}
-                onChange={(e) => {
-                  close();
-                  setCurrentSeatChangeGrade(
-                    e.target.value === "" ? undefined : parseInt(e.target.value),
-                  );
-                }}
-                options={[
-                  { value: "", label: "학년 선택" },
-                  { value: "1", label: "1학년" },
-                  { value: "2", label: "2학년" },
-                  { value: "3", label: "3학년" },
-                ]}
-              />
-            </Grow>
-            <Grow style={{ flex: "3 1 0" }}>
-              <UIInput
-                aria-label="이동할 장소"
-                onChange={(e) => setCurrentSeatChangeLocation(e.target.value)}
-                value={currentSeatChangeLocation}
-                placeholder="장소 입력..."
-              />
-            </Grow>
-          </Row>
-          <UIButton
-            fullWidth
-            disabled={currentSeatChangeGrade === undefined || currentSeatChangeLocation == ""}
-            onClick={() => {
-              const targets = stayApplies?.filter(
-                (apply) => apply.user.grade === currentSeatChangeGrade,
-              );
-              if (!targets || targets.length === 0) {
-                showToast("해당 학년의 잔류자가 없습니다.", "warning");
-                return;
-              }
-
-              if (
-                !confirm(
-                  `정말로 ${currentSeatChangeGrade}학년 ${targets.length}명의 잔류장소를 '${currentSeatChangeLocation}'(으)로 일괄 변경하시겠습니까?`,
-                )
-              )
-                return;
-
-              const to = currentSeatChangeLocation;
-              changeStaySeat(
-                targets.map((apply) => apply.id),
-                to,
-              )
-                .then(() => {
-                  showToast("잔류장소 일괄 이동이 완료되었습니다.", "info");
-                  setCurrentSeatChangeGrade(undefined);
-                  setCurrentSeatChangeLocation("");
-                })
-                .catch((e) => {
-                  showToast(e, "danger");
-                });
-            }}
-          >
-            잔류장소 일괄 이동
-          </UIButton>
-        </Panel>
-        <Panel>
-          <UISectionHeader size="Small" leftIcon="download" title="파일 내보내기" />
-          <Row>
+          <Row style={{ flexWrap: "nowrap" }}>
             <Grow>
-              <UISelectField
-                aria-label="내보내기 형식"
-                value={currentSelectedFileOutput}
-                onChange={(e) => setCurrentSelectedFileOutput(e.target.value)}
-                options={[
-                  { value: "", label: "선택하세요.." },
-                  { value: "in", label: "내부용" },
-                  { value: "out", label: "외부용 (엑셀)" },
-                  { value: "out_pdf", label: "외부용 (PDF)" },
-                  { value: "dorm", label: "생활관용" },
-                ]}
+              <UIInput
+                leadingIcon="search"
+                aria-label="잔류자 검색"
+                placeholder="학생 검색..."
+                value={filterText}
+                onChange={(e) => setFilterText(e.target.value)}
+                onClear={() => setFilterText("")}
               />
             </Grow>
-            <UIButton
-              tone="Grayscale"
-              variant="Secondary"
-              leadingIcon="download"
-              onClick={async () => {
-                const exportApplies = stayApplies?.filter(
-                  (apply) =>
-                    apply.id !== "new" &&
-                    (filterGender === undefined ||
-                      apply.user.gender === (filterGender ? "male" : "female")),
-                );
-                if (currentSelectedFileOutput === "") {
-                  showToast("내보내기 형식을 선택하세요.", "danger");
-                } else if (currentSelectedFileOutput === "in") {
-                  if (exportApplies && currentStay) {
-                    await updateScreen();
-                    ExportStayAppliesToExcel(currentStay, exportApplies);
-                  } else showToast("내보낼 데이터가 없습니다.", "warning");
-                } else if (currentSelectedFileOutput === "out") {
-                  if (exportApplies && currentStay) {
-                    await updateScreen();
-                    stay2excel(exportApplies, currentStay, { masking: true });
-                  } else showToast("내보낼 데이터가 없습니다.", "warning");
-                } else if (currentSelectedFileOutput === "out_pdf") {
-                  if (exportApplies && currentStay) {
-                    await updateScreen();
-                    stay2pdf(
-                      exportApplies,
-                      currentStay,
-                      { masking: true },
-                      `외부용 잔류 현황 (${currentStay.stay_from} ~ ${currentStay.stay_to}).pdf`,
-                    );
-                  } else showToast("내보낼 데이터가 없습니다.", "warning");
-                } else if (currentSelectedFileOutput === "dorm") {
-                  if (exportApplies && currentStay) {
-                    await updateScreen();
-                    stay2excel(exportApplies, currentStay, { masking: false });
-                  } else showToast("내보낼 데이터가 없습니다.", "warning");
-                }
-              }}
-            >
-              내보내기
-            </UIButton>
+            <UIIconButton
+              icon="filter"
+              tone={showFilters || filtersActive ? "Accent" : "Outline"}
+              aria-label="필터"
+              aria-expanded={showFilters}
+              onClick={() => setShowFilters((v) => !v)}
+            />
           </Row>
-        </Panel>
-      </ControllerContainer>
+          {showFilters ? (
+            <FilterBox>
+              <UIChipGroup
+                aria-label="학년"
+                items={[
+                  {
+                    label: `1학년 (${stayApplies?.filter((a) => a.user.grade === 1).length || 0})`,
+                    value: "1",
+                  },
+                  {
+                    label: `2학년 (${stayApplies?.filter((a) => a.user.grade === 2).length || 0})`,
+                    value: "2",
+                  },
+                  {
+                    label: `3학년 (${stayApplies?.filter((a) => a.user.grade === 3).length || 0})`,
+                    value: "3",
+                  },
+                  { label: `전체 (${stayApplies?.length || 0})`, value: "all" },
+                ]}
+                value={gradeSegmentValue}
+                onChange={(value) =>
+                  setFilterGrade(
+                    value === "1" ? true : value === "2" ? null : value === "3" ? false : undefined,
+                  )
+                }
+              />
+              <UIChipGroup
+                aria-label="성별"
+                items={[
+                  {
+                    label: `남자 (${stayApplies?.filter((a) => a.user.gender === "male").length || 0})`,
+                    value: "male",
+                  },
+                  {
+                    label: `여자 (${stayApplies?.filter((a) => a.user.gender === "female").length || 0})`,
+                    value: "female",
+                  },
+                  { label: `전체 (${stayApplies?.length || 0})`, value: "all" },
+                ]}
+                value={genderSegmentValue}
+                onChange={(value) =>
+                  setFilterGender(value === "male" ? true : value === "female" ? false : undefined)
+                }
+              />
+              <UIChipGroup
+                aria-label="외출 상태"
+                items={[
+                  { label: "외출 허가", value: "approved" },
+                  { label: "외출 대기", value: "review" },
+                  { label: "외출 반려", value: "rejected" },
+                  { label: "전체", value: "all" },
+                ]}
+                value={stateSegmentValue}
+                onChange={(value) =>
+                  setFilterState(
+                    value === "approved"
+                      ? true
+                      : value === "review"
+                        ? null
+                        : value === "rejected"
+                          ? false
+                          : undefined,
+                  )
+                }
+              />
+            </FilterBox>
+          ) : null}
+          <UISectionHeader
+            size="Small"
+            title="잔류 신청자"
+            value={stayApplies ? `${filteredApplies.length} / ${stayApplies.length}명` : undefined}
+          />
+          <ApplicantList>
+            {stayApplies === null ? (
+              <Loading />
+            ) : filteredApplies.length === 0 ? (
+              <EmptyState>
+                {stayApplies.length === 0 ? "신청자가 없습니다." : "조건에 맞는 신청자가 없습니다."}
+              </EmptyState>
+            ) : (
+              filteredApplies.map((apply) => (
+                <ApplicantRow
+                  key={apply.id}
+                  type="button"
+                  $selected={selectedApply?.id === apply.id}
+                  aria-current={selectedApply?.id === apply.id ? "true" : undefined}
+                  onClick={() => openEditor(apply)}
+                >
+                  <span>{applicantLabel(apply)}</span>
+                  <BadgeSlot>
+                    {seatBadge(apply)}
+                    {outingBadge(apply)}
+                  </BadgeSlot>
+                </ApplicantRow>
+              ))
+            )}
+          </ApplicantList>
+        </ListArea>
 
-      <SelectionDialog
-        isOpen={!!selectedApply && !isClosing}
-        closeAction={() => close()}
-        onOpen={() => {}}
-      >
+        <Area>
+          <Card>
+            <CardTitle>학생 추가</CardTitle>
+            <Row style={{ flexWrap: "nowrap" }}>
+              <Grow>
+                <SearchStudent
+                  setNewUser={setNewUser}
+                  nameResults={nameResults}
+                  setNameResults={setNameResults}
+                  nameLoading={nameLoading}
+                  setNameLoading={setNameLoading}
+                  nameSearch={nameSearch}
+                  setNameSearch={setNameSearch}
+                />
+              </Grow>
+              <UIButton
+                disabled={newUser === null}
+                onClick={() => {
+                  if (!confirmDiscard()) return;
+                  loadEditor({
+                    id: "new",
+                    stay_seat: "null",
+                    outing: [],
+                    user: newUser,
+                  } as unknown as StayApply);
+                }}
+              >
+                추가하기
+              </UIButton>
+            </Row>
+          </Card>
+          <Card>
+            <CardTitle>잔류 장소 일괄 이동</CardTitle>
+            <Row style={{ flexWrap: "nowrap" }}>
+              <div style={{ flex: "0 0 120px" }}>
+                <UISelect
+                  aria-label="학년"
+                  value={currentSeatChangeGrade ? String(currentSeatChangeGrade) : ""}
+                  onChange={(e) =>
+                    setCurrentSeatChangeGrade(
+                      e.target.value === "" ? undefined : parseInt(e.target.value, 10),
+                    )
+                  }
+                  options={[
+                    { value: "", label: "학년" },
+                    { value: "1", label: "1학년" },
+                    { value: "2", label: "2학년" },
+                    { value: "3", label: "3학년" },
+                  ]}
+                />
+              </div>
+              <Grow>
+                <UIInput
+                  aria-label="이동할 장소"
+                  onChange={(e) => setCurrentSeatChangeLocation(e.target.value)}
+                  value={currentSeatChangeLocation}
+                  placeholder="장소 입력..."
+                />
+              </Grow>
+              <UIButton
+                disabled={currentSeatChangeGrade === undefined || currentSeatChangeLocation === ""}
+                onClick={() => {
+                  const targets = stayApplies?.filter(
+                    (apply) => apply.user.grade === currentSeatChangeGrade,
+                  );
+                  if (!targets || targets.length === 0) {
+                    showToast("해당 학년의 잔류자가 없습니다.", "warning");
+                    return;
+                  }
+                  if (
+                    !confirm(
+                      `정말로 ${currentSeatChangeGrade}학년 ${targets.length}명의 잔류장소를 '${currentSeatChangeLocation}'(으)로 일괄 변경하시겠습니까?`,
+                    )
+                  )
+                    return;
+                  changeStaySeat(
+                    targets.map((apply) => apply.id),
+                    currentSeatChangeLocation,
+                  )
+                    .then(() => {
+                      showToast("잔류장소 일괄 이동이 완료되었습니다.", "info");
+                      setCurrentSeatChangeGrade(undefined);
+                      setCurrentSeatChangeLocation("");
+                      updateScreen();
+                    })
+                    .catch((e) => {
+                      showToast(e, "danger");
+                    });
+                }}
+              >
+                이동하기
+              </UIButton>
+            </Row>
+          </Card>
+          <Card>
+            <CardTitle>파일 내보내기</CardTitle>
+            <Row style={{ flexWrap: "nowrap" }}>
+              <Grow>
+                <UISelect
+                  aria-label="내보내기 형식"
+                  value={currentSelectedFileOutput}
+                  onChange={(e) => setCurrentSelectedFileOutput(e.target.value)}
+                  options={[
+                    { value: "", label: "형식을 선택하세요" },
+                    { value: "in", label: "내부용 (엑셀)" },
+                    { value: "out", label: "외부용 (엑셀)" },
+                    { value: "out_pdf", label: "외부용 (PDF)" },
+                    { value: "dorm", label: "생활관용 (엑셀)" },
+                    { value: "seat", label: "열람실 좌석 배치도 (이미지)" },
+                  ]}
+                />
+              </Grow>
+              <UIButton leadingIcon="download" onClick={runExport}>
+                내보내기
+              </UIButton>
+            </Row>
+          </Card>
+        </Area>
+      </LeftColumn>
+
+      <EditorArea aria-label="잔류 신청 편집">
         {selectedApply && stayApplies ? (
           <>
-            <StayApplyDetail>
-              <StayApplyHeader>
-                <UIHeader
-                  titleAs="h2"
-                  subTitle={selectedApply.id === "new" ? "새 잔류 신청" : "잔류 신청 수정"}
-                  title={`${selectedApply.user.grade}${selectedApply.user.class}${("0" + selectedApply.user.number).slice(-2)} ${selectedApply?.user.name}`}
-                />
-                <div>
+            <EditorHeader>
+              <EditorTitle>{applicantLabel(selectedApply)}</EditorTitle>
+              {isNew ? <UIBadge tone="Solid">새 신청</UIBadge> : null}
+              {seatBadge(selectedApply)}
+              {outingBadge(selectedApply)}
+              <EditorActions>
+                <UIButton
+                  size="Small"
+                  tone="Accent"
+                  variant="Secondary"
+                  leadingIcon="add"
+                  onClick={addOuting}
+                >
+                  외출 추가
+                </UIButton>
+                <UIButton
+                  size="Small"
+                  tone="Negative"
+                  variant="Secondary"
+                  leadingIcon="delete"
+                  onClick={() => deleteApply(selectedApply.id)}
+                >
+                  {isNew ? "취소" : "삭제"}
+                </UIButton>
+              </EditorActions>
+            </EditorHeader>
+
+            <Card>
+              <UISectionHeader
+                size="Small"
+                leftIcon="chart"
+                title="잔류 위치"
+                titleAs="h3"
+                trailing={
                   <UISegmentedControl
                     aria-label="잔류 위치"
                     fullWidth={false}
@@ -991,8 +1111,8 @@ function ApplyStayPage() {
                     value={selectedApplySeat === true ? "seat" : "none"}
                     onChange={(value) => setSelectedApplySeat(value === "seat")}
                   />
-                </div>
-              </StayApplyHeader>
+                }
+              />
               {selectedApplySeat ? (
                 <SeatBox ref={seatBoxRef}>
                   {seatLayout ? (
@@ -1086,238 +1206,215 @@ function ApplyStayPage() {
                   }}
                 />
               )}
-              <UISectionHeader
-                size="Small"
-                leftIcon="schedule"
-                title="외출"
-                value={`${selectedApply.outing.length}건`}
-                titleAs="h3"
-              />
-              <OutingBox>
-                {selectedApply.outing.map((outing) => {
-                  const modify = (deleteTarget?: Outing) => {
-                    setSelectedApply((p) => {
-                      if (deleteTarget)
-                        return {
-                          ...p!,
-                          outing: p!.outing.filter((p2) => p2.id !== deleteTarget.id),
-                        };
-                      else
-                        return {
-                          ...p!,
-                          outing: p!.outing.map((o) => {
-                            return o.id === outing.id
-                              ? {
-                                  ...outing,
-                                }
-                              : o;
-                          }),
-                        };
-                    });
-                  };
+            </Card>
 
-                  return (
-                    <OutingCard key={outing.id}>
-                      <Row>
-                        <Grow>
-                          <UIInput
-                            type="text"
-                            aria-label="외출 사유"
-                            onChange={(e) => {
-                              outing.reason = e.target.value;
-                              modify();
-                            }}
-                            value={outing.reason}
-                            placeholder="외출 사유를 입력하세요.."
-                          />
-                        </Grow>
-                        <div>
-                          <UISegmentedControl
-                            aria-label="외출 승인"
-                            fullWidth={false}
-                            items={[
-                              { label: "허가", value: "approved" },
-                              { label: "검토", value: "review" },
-                              { label: "불허", value: "rejected" },
-                            ]}
-                            value={
-                              outing.approved === true
-                                ? "approved"
-                                : outing.approved === null
-                                  ? "review"
-                                  : "rejected"
-                            }
-                            onChange={(value) => {
-                              outing.approved =
-                                value === "approved" ? true : value === "review" ? null : false;
-                              modify();
-                            }}
-                          />
-                        </div>
-                        <UIButton
-                          size="Small"
-                          tone="Negative"
-                          variant="Secondary"
-                          leadingIcon="delete"
-                          onClick={() => {
-                            modify(outing);
+            <UISectionHeader
+              size="Small"
+              leftIcon="schedule"
+              title="외출"
+              value={`${selectedApply.outing.length}건`}
+              titleAs="h3"
+            />
+            {selectedApply.outing.length === 0 ? (
+              <Card>
+                <EmptyState style={{ minHeight: 96 }}>외출 신청이 없습니다.</EmptyState>
+              </Card>
+            ) : (
+              selectedApply.outing.map((outing) => {
+                const modify = (deleteTarget?: Outing) => {
+                  setSelectedApply((p) => {
+                    if (deleteTarget)
+                      return {
+                        ...p!,
+                        outing: p!.outing.filter((p2) => p2.id !== deleteTarget.id),
+                      };
+                    return {
+                      ...p!,
+                      outing: p!.outing.map((o) => (o.id === outing.id ? { ...outing } : o)),
+                    };
+                  });
+                };
+
+                return (
+                  <OutingCard key={outing.id}>
+                    <Row>
+                      <Grow>
+                        <UIInput
+                          type="text"
+                          aria-label="외출 사유"
+                          onChange={(e) => {
+                            outing.reason = e.target.value;
+                            modify();
                           }}
-                        >
-                          삭제
-                        </UIButton>
-                      </Row>
-                      {(() => {
-                        const isAllDay = outing.from === null && outing.to === null;
-                        const stayFrom = currentStay?.stay_from.slice(0, 10);
-                        const stayTo = currentStay?.stay_to.slice(0, 10);
+                          value={outing.reason}
+                          placeholder="외출 사유를 입력하세요.."
+                        />
+                      </Grow>
+                      <UIButton
+                        size="Small"
+                        tone="Negative"
+                        variant="Secondary"
+                        leadingIcon="delete"
+                        onClick={() => {
+                          modify(outing);
+                        }}
+                      >
+                        삭제
+                      </UIButton>
+                    </Row>
+                    {(() => {
+                      const isAllDay = outing.from === null && outing.to === null;
+                      const stayFrom = currentStay?.stay_from.slice(0, 10);
+                      const stayTo = currentStay?.stay_to.slice(0, 10);
 
-                        const switchMode = (next: "range" | "allday") => {
-                          if ((next === "allday") === isAllDay) return;
-                          if (next === "allday") {
-                            // 시간 지정 값은 기억해 두었다가 다시 돌아오면 복원
-                            outingRangeMemo.current[outing.id] = {
-                              from: outing.from,
-                              to: outing.to,
-                            };
-                            outing.outing_date = outing.from
-                              ? toLocalInput(outing.from).slice(0, 10)
-                              : (stayFrom ?? null);
-                            outing.from = null;
-                            outing.to = null;
-                          } else {
-                            const memo = outingRangeMemo.current[outing.id];
-                            outing.from = memo?.from ?? "";
-                            outing.to = memo?.to ?? "";
-                            outing.outing_date = null;
-                          }
-                          modify();
-                        };
-
-                        const fillSelfDevelopment = () => {
-                          if (!currentStay) return;
-                          const stayFromDate = new Date(currentStay.stay_from);
-                          const stayToDate = new Date(currentStay.stay_to);
-
-                          // 잔류 기간 중 일요일 (없으면 직전 일요일)
-                          let sunday = new Date(stayFromDate);
-                          while (sunday.getDay() !== 0) {
-                            sunday.setDate(sunday.getDate() + 1);
-                          }
-                          if (sunday > stayToDate) {
-                            sunday = new Date(stayFromDate);
-                            while (sunday.getDay() !== 0) {
-                              sunday.setDate(sunday.getDate() - 1);
-                            }
-                          }
-
-                          // 일요일 10:20 ~ 14:00
-                          const fromTime = new Date(sunday);
-                          fromTime.setHours(10, 20, 0, 0);
-                          const toTime = new Date(sunday);
-                          toTime.setHours(14, 0, 0, 0);
-
-                          outing.reason = "자기계발외출";
-                          outing.from = fromTime.toISOString();
-                          outing.to = toTime.toISOString();
+                      const switchMode = (next: "range" | "allday") => {
+                        if ((next === "allday") === isAllDay) return;
+                        if (next === "allday") {
+                          // 시간 지정 값은 기억해 두었다가 다시 돌아오면 복원
+                          outingRangeMemo.current[outing.id] = {
+                            from: outing.from,
+                            to: outing.to,
+                          };
+                          outing.outing_date = outing.from
+                            ? toLocalInput(outing.from).slice(0, 10)
+                            : (stayFrom ?? null);
+                          outing.from = null;
+                          outing.to = null;
+                        } else {
+                          const memo = outingRangeMemo.current[outing.id];
+                          outing.from = memo?.from ?? "";
+                          outing.to = memo?.to ?? "";
                           outing.outing_date = null;
-                          modify();
-                        };
+                        }
+                        modify();
+                      };
 
-                        return (
-                          <>
-                            <OutingModeRow>
-                              <UISegmentedControl<"range" | "allday">
-                                aria-label="외출 시간 방식"
-                                fullWidth={false}
-                                value={isAllDay ? "allday" : "range"}
-                                onChange={switchMode}
-                                items={[
-                                  { label: "시간 지정", value: "range", leadingIcon: "schedule" },
-                                  {
-                                    label: "하루종일",
-                                    value: "allday",
-                                    leadingIcon: "calendar_today",
-                                  },
-                                ]}
-                              />
-                              <UITextButton
-                                size="Small"
-                                tone="Accent"
-                                leadingIcon="draw"
-                                onClick={fillSelfDevelopment}
-                              >
-                                자기계발외출로 채우기
-                              </UITextButton>
-                            </OutingModeRow>
-                            {isAllDay ? (
-                              <UIField
-                                title="외출 날짜"
-                                subLabel={
-                                  stayFrom && stayTo
-                                    ? `잔류 기간(${stayFrom} ~ ${stayTo}) 안의 날짜를 선택하세요. 하루 동안 외출로 처리됩니다.`
-                                    : "하루 동안 외출로 처리됩니다."
+                      const fillSelfDevelopment = () => {
+                        if (!currentStay) return;
+                        const stayFromDate = new Date(currentStay.stay_from);
+                        const stayToDate = new Date(currentStay.stay_to);
+
+                        // 잔류 기간 중 일요일 (없으면 직전 일요일)
+                        let sunday = new Date(stayFromDate);
+                        while (sunday.getDay() !== 0) {
+                          sunday.setDate(sunday.getDate() + 1);
+                        }
+                        if (sunday > stayToDate) {
+                          sunday = new Date(stayFromDate);
+                          while (sunday.getDay() !== 0) {
+                            sunday.setDate(sunday.getDate() - 1);
+                          }
+                        }
+
+                        // 일요일 10:20 ~ 14:00
+                        const fromTime = new Date(sunday);
+                        fromTime.setHours(10, 20, 0, 0);
+                        const toTime = new Date(sunday);
+                        toTime.setHours(14, 0, 0, 0);
+
+                        outing.reason = "자기계발외출";
+                        outing.from = fromTime.toISOString();
+                        outing.to = toTime.toISOString();
+                        outing.outing_date = null;
+                        modify();
+                      };
+
+                      return (
+                        <>
+                          <OutingModeRow>
+                            <UISegmentedControl<"range" | "allday">
+                              aria-label="외출 시간 방식"
+                              fullWidth={false}
+                              value={isAllDay ? "allday" : "range"}
+                              onChange={switchMode}
+                              items={[
+                                { label: "시간 지정", value: "range", leadingIcon: "schedule" },
+                                {
+                                  label: "하루종일",
+                                  value: "allday",
+                                  leadingIcon: "calendar_today",
+                                },
+                              ]}
+                            />
+                            <UITextButton
+                              size="Small"
+                              tone="Accent"
+                              leadingIcon="draw"
+                              onClick={fillSelfDevelopment}
+                            >
+                              자기계발외출로 채우기
+                            </UITextButton>
+                          </OutingModeRow>
+                          {isAllDay ? (
+                            <UIField
+                              title="외출 날짜"
+                              subLabel={
+                                stayFrom && stayTo
+                                  ? `잔류 기간(${stayFrom} ~ ${stayTo}) 안의 날짜를 선택하세요. 하루 동안 외출로 처리됩니다.`
+                                  : "하루 동안 외출로 처리됩니다."
+                              }
+                            >
+                              <UIInput
+                                type="date"
+                                leadingIcon="calendar_today"
+                                aria-label="외출 날짜"
+                                value={outing.outing_date ?? ""}
+                                min={stayFrom}
+                                max={stayTo}
+                                error={
+                                  !!outing.outing_date &&
+                                  !!stayFrom &&
+                                  !!stayTo &&
+                                  (outing.outing_date < stayFrom || outing.outing_date > stayTo)
                                 }
-                              >
+                                onChange={(e) => {
+                                  outing.outing_date = e.target.value || null;
+                                  modify();
+                                }}
+                                onFocus={(e) => (e.target as HTMLInputElement).showPicker?.()}
+                              />
+                            </UIField>
+                          ) : (
+                            <RangeRow>
+                              <UIField title="시작">
                                 <UIInput
-                                  type="date"
-                                  leadingIcon="calendar_today"
-                                  aria-label="외출 날짜"
-                                  value={outing.outing_date ?? ""}
-                                  min={stayFrom}
-                                  max={stayTo}
-                                  error={
-                                    !!outing.outing_date &&
-                                    !!stayFrom &&
-                                    !!stayTo &&
-                                    (outing.outing_date < stayFrom || outing.outing_date > stayTo)
-                                  }
+                                  type="datetime-local"
+                                  aria-label="외출 시작"
                                   onChange={(e) => {
-                                    outing.outing_date = e.target.value || null;
+                                    outing.from = fromLocalInput(e.target.value);
+                                    outing.outing_date = null;
                                     modify();
                                   }}
                                   onFocus={(e) => (e.target as HTMLInputElement).showPicker?.()}
+                                  value={toLocalInput(outing.from)}
+                                  step={600}
+                                  min="2025-01-01T00:00"
                                 />
                               </UIField>
-                            ) : (
-                              <RangeRow>
-                                <UIField title="시작">
-                                  <UIInput
-                                    type="datetime-local"
-                                    aria-label="외출 시작"
-                                    onChange={(e) => {
-                                      outing.from = fromLocalInput(e.target.value);
-                                      outing.outing_date = null;
-                                      modify();
-                                    }}
-                                    onFocus={(e) => (e.target as HTMLInputElement).showPicker?.()}
-                                    value={toLocalInput(outing.from)}
-                                    step={600}
-                                    min="2025-01-01T00:00"
-                                  />
-                                </UIField>
-                                <RangeArrow aria-hidden="true">
-                                  <UIIcon name="arrow_forward" size={20} />
-                                </RangeArrow>
-                                <UIField title="종료">
-                                  <UIInput
-                                    type="datetime-local"
-                                    aria-label="외출 종료"
-                                    onChange={(e) => {
-                                      outing.to = fromLocalInput(e.target.value);
-                                      outing.outing_date = null;
-                                      modify();
-                                    }}
-                                    onFocus={(e) => (e.target as HTMLInputElement).showPicker?.()}
-                                    value={toLocalInput(outing.to)}
-                                    step={600}
-                                    min="2025-01-01T00:00"
-                                  />
-                                </UIField>
-                              </RangeRow>
-                            )}
-                          </>
-                        );
-                      })()}
+                              <RangeArrow aria-hidden="true">
+                                <UIIcon name="arrow_forward" size={20} />
+                              </RangeArrow>
+                              <UIField title="종료">
+                                <UIInput
+                                  type="datetime-local"
+                                  aria-label="외출 종료"
+                                  onChange={(e) => {
+                                    outing.to = fromLocalInput(e.target.value);
+                                    outing.outing_date = null;
+                                    modify();
+                                  }}
+                                  onFocus={(e) => (e.target as HTMLInputElement).showPicker?.()}
+                                  value={toLocalInput(outing.to)}
+                                  step={600}
+                                  min="2025-01-01T00:00"
+                                />
+                              </UIField>
+                            </RangeRow>
+                          )}
+                        </>
+                      );
+                    })()}
+                    <OutingFooter>
                       <Row>
                         <RangeLabel>식사 취소</RangeLabel>
                         <CheckBox
@@ -1345,60 +1442,64 @@ function ApplyStayPage() {
                           }}
                         />
                       </Row>
-                    </OutingCard>
-                  );
-                })}
-                {selectedApply.outing.length === 0 && (
-                  <EmptyState>외출 신청이 없습니다.</EmptyState>
-                )}
-              </OutingBox>
-              <UIButtonGroup>
-                <UIButton
-                  tone="Grayscale"
-                  variant="Secondary"
-                  leadingIcon="add"
-                  onClick={() => {
-                    // eslint-disable-next-line @typescript-eslint/ban-ts-comment
-                    // @ts-expect-error
-                    setSelectedApply((p) => {
-                      return {
-                        ...p!,
-                        outing: [
-                          ...p!.outing,
-                          {
-                            id: makeid(10),
-                            reason: "",
-                            breakfast_cancel: false,
-                            lunch_cancel: false,
-                            dinner_cancel: false,
-                            from: "",
-                            to: "",
-                            outing_date: null,
-                            approved: true,
-                          },
-                        ],
-                      };
-                    });
-                  }}
-                >
-                  외출추가
-                </UIButton>
-                <UIButton
-                  tone="Negative"
-                  variant="Secondary"
-                  leadingIcon="delete"
-                  onClick={() => deleteApply(selectedApply!.id)}
-                >
-                  삭제하기
-                </UIButton>
-                <UIButton leadingIcon="check" onClick={() => edit()}>
-                  {selectedApply?.id == "new" ? "생성하기" : "수정하기"}
-                </UIButton>
-              </UIButtonGroup>
-            </StayApplyDetail>
+                      <UISegmentedControl
+                        aria-label="외출 승인"
+                        fullWidth={false}
+                        items={[
+                          { label: "허가", value: "approved" },
+                          { label: "대기", value: "review" },
+                          { label: "반려", value: "rejected" },
+                        ]}
+                        value={
+                          outing.approved === true
+                            ? "approved"
+                            : outing.approved === null
+                              ? "review"
+                              : "rejected"
+                        }
+                        onChange={(value) => {
+                          outing.approved =
+                            value === "approved" ? true : value === "review" ? null : false;
+                          modify();
+                        }}
+                      />
+                    </OutingFooter>
+                  </OutingCard>
+                );
+              })
+            )}
+
+            <SaveBar>
+              {isDirty ? (
+                <SaveBarInner role="status">
+                  <span>
+                    {isNew
+                      ? "새 잔류 신청을 아직 저장하지 않았습니다."
+                      : "잔류 신청에 저장하지 않은 변경사항이 있습니다."}
+                  </span>
+                  <UIButton
+                    size="Small"
+                    tone="Grayscale"
+                    variant="Secondary"
+                    onClick={revertEditor}
+                  >
+                    {isNew ? "취소" : "되돌리기"}
+                  </UIButton>
+                  <UIButton size="Small" leadingIcon="check" onClick={() => edit()}>
+                    {isNew ? "신청 생성" : "변경사항 저장"}
+                  </UIButton>
+                </SaveBarInner>
+              ) : null}
+            </SaveBar>
           </>
-        ) : null}
-      </SelectionDialog>
+        ) : (
+          <EditorEmpty>
+            <UIIcon name="person" size={40} />
+            왼쪽 목록에서 학생을 선택하면 잔류 신청을 편집할 수 있습니다.
+            <br />새 신청은 "학생 추가"에서 만들 수 있습니다.
+          </EditorEmpty>
+        )}
+      </EditorArea>
     </Wrapper>
   );
 }
