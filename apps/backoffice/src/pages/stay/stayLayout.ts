@@ -1,0 +1,166 @@
+import styled from "styled-components";
+import { UIInput, UISelect } from "../../components/ui";
+import { interaction, typo } from "../../styles/mixins.ts";
+
+/** 잔류 관리 화면 공통 스타일 (편집기 · 목록) */
+
+export const Area = styled.section`
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: ${({ theme }) => theme.Component.Spacing[400]};
+  padding: ${({ theme }) => theme.Component.Spacing[500]};
+  border-radius: ${({ theme }) => theme.Component.Radius[600]};
+  background-color: ${({ theme }) => theme.Colors.Background.Standard.Secondary};
+`;
+
+export const TitleBar = styled(Area)`
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: ${({ theme }) => theme.Component.Spacing[300]};
+  padding: ${({ theme }) => `${theme.Component.Spacing[400]} ${theme.Component.Spacing[500]}`};
+`;
+
+export const TitleText = styled.h2`
+  margin: 0;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: ${({ theme }) => theme.Colors.Content.Standard.Primary};
+  ${typo("Body", "strong")}
+`;
+
+export const FormArea = styled(Area)`
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  padding-bottom: 0;
+
+  @media (max-width: 1100px) {
+    overflow: visible;
+  }
+`;
+
+export const Card = styled.div`
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  gap: ${({ theme }) => theme.Component.Spacing[300]};
+  padding: ${({ theme }) => theme.Component.Spacing[500]};
+  border-radius: ${({ theme }) => theme.Component.Radius[400]};
+  background-color: ${({ theme }) => theme.Colors.Components.Fill.Standard.Primary};
+`;
+
+export const CardRow = styled(Card)`
+  flex-direction: row;
+  align-items: center;
+  flex-wrap: wrap;
+
+  > h3,
+  > label {
+    flex: 1 1 auto;
+  }
+`;
+
+export const CardTitle = styled.h3`
+  margin: 0;
+  color: ${({ theme }) => theme.Colors.Content.Standard.Primary};
+  ${typo("Callout", "strong")}
+`;
+
+export const CardHint = styled.p`
+  margin: 0;
+  color: ${({ theme }) => theme.Colors.Content.Standard.Tertiary};
+  ${typo("Footnote", "weak")}
+`;
+
+export const RangeRow = styled.div`
+  display: flex;
+  align-items: center;
+  gap: ${({ theme }) => theme.Component.Spacing[200]};
+  flex-wrap: wrap;
+`;
+
+export const RangeLabel = styled.span`
+  flex-shrink: 0;
+  color: ${({ theme }) => theme.Colors.Content.Standard.Secondary};
+  ${typo("Callout", "regular")}
+`;
+
+/** 학년별 행. 행 사이에 얇은 구분선 */
+export const GradeRow = styled(RangeRow)`
+  & + & {
+    padding-top: ${({ theme }) => theme.Component.Spacing[300]};
+    border-top: 1px solid ${({ theme }) => theme.Colors.Line.Divider};
+  }
+`;
+
+export const GradeLabel = styled(RangeLabel)`
+  width: 40px;
+  text-align: right;
+`;
+
+export const NameInput = styled(UIInput)`
+  flex: 0 1 320px;
+`;
+
+export const PresetSelect = styled(UISelect)`
+  flex: 0 1 320px;
+`;
+
+export const ListArea = styled(Area)`
+  flex: 1 1 0;
+  min-height: 240px;
+`;
+
+export const ListHeader = styled.div`
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: ${({ theme }) => theme.Component.Spacing[300]};
+`;
+
+export const List = styled.div`
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: ${({ theme }) => theme.Component.Spacing[200]};
+`;
+
+export const ListRow = styled.div<{ $selected: boolean }>`
+  flex-shrink: 0;
+  min-height: 52px;
+  display: flex;
+  align-items: center;
+  gap: ${({ theme }) => theme.Component.Spacing[200]};
+  padding: ${({ theme }) =>
+    `${theme.Component.Spacing[200]} ${theme.Component.Spacing[300]} ${theme.Component.Spacing[200]} ${theme.Component.Spacing[500]}`};
+  border-radius: ${({ theme }) => theme.Component.Radius[400]};
+  cursor: pointer;
+  color: ${({ theme }) => theme.Colors.Content.Standard.Primary};
+  background-color: ${({ theme }) => theme.Colors.Components.Fill.Standard.Primary};
+  box-shadow: inset 0 0 0 ${({ $selected }) => ($selected ? "2px" : "0px")}
+    ${({ theme }) => theme.Colors.Core.Brand.Primary};
+  ${interaction()}
+
+  > span:first-child {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    ${typo("Callout", "regular")}
+  }
+`;
+
+/** Enter · Space 로 행을 선택할 수 있게 하는 키보드 핸들러 */
+export const activateOnKey = (action: () => void) => (e: React.KeyboardEvent<HTMLElement>) => {
+  if (e.key === "Enter" || e.key === " ") {
+    e.preventDefault();
+    action();
+  }
+};

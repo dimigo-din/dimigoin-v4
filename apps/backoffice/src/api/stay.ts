@@ -24,19 +24,39 @@ export type StayScheduleListItem = {
   name: string;
 };
 
+/** 요일 번호. 일요일 0 ~ 토요일 6 */
+export type Weekday = 0 | 1 | 2 | 3 | 4 | 5 | 6;
+
+export type StayScheduleApplyPeriod = {
+  grade: 1 | 2 | 3;
+  apply_start_day: number;
+  apply_start_hour: number;
+  apply_end_day: number;
+  apply_end_hour: number;
+};
+
+/** 백엔드 `CreateStayScheduleDTO` (POST/PATCH /manage/stay/schedule) — 요청은 camelCase */
 export type StaySchedule = {
   name: string;
-  stayApplyPeriod: {
-    grade: 1 | 2 | 3;
-    apply_start_day: number;
-    apply_start_hour: number;
-    apply_end_day: number;
-    apply_end_hour: number;
-  }[];
+  stayApplyPeriod: StayScheduleApplyPeriod[];
+  stay_from: number;
+  stay_to: number;
+  /** 자기계발외출 허용 요일 */
+  outing_day: number[];
+  /** 좌석 프리셋 id */
+  staySeatPreset: string;
+};
+
+/** GET /manage/stay/schedule 응답 (응답 키는 snake_case 로 변환되어 옴) */
+export type StayScheduleDetail = {
+  id: string;
+  name: string;
   stay_from: number;
   stay_to: number;
   outing_day: number[];
-  staySeatPreset: string;
+  stay_seat_preset_id: string | null;
+  stay_seat_preset: { id: string; name: string } | null;
+  stay_apply_period_stay_schedule: (StayScheduleApplyPeriod & { id: string })[];
 };
 
 export type StayListItem = {
@@ -72,14 +92,14 @@ export type Stay = {
 
 export type CreateStayPayload = {
   name: string;
-  stay_from: string;
-  stay_to: string;
-  outing_day: string[];
-  stay_apply_period: {
+  from: string;
+  to: string;
+  period: {
     grade: 1 | 2 | 3;
     start: string;
     end: string;
   }[];
+  outing_day: string[];
   seat_preset: string;
 };
 
@@ -155,22 +175,22 @@ export async function getStayScheduleList(): Promise<StayScheduleListItem[]> {
   return (await client.get("/manage/stay/schedule/list")).data;
 }
 
-export async function getStaySchedule(id: string): Promise<StaySchedule & { id: string }> {
+export async function getStaySchedule(id: string): Promise<StayScheduleDetail> {
   return (await client.get("/manage/stay/schedule?id=" + id)).data;
 }
 
-export async function createStaySchedule(payload: StaySchedule) {
+export async function createStaySchedule(payload: StaySchedule): Promise<StayScheduleDetail> {
   return (await client.post("/manage/stay/schedule", payload)).data;
 }
 
 export async function updateStaySchedule(
   payload: StaySchedule & { id: string },
-): Promise<StaySchedule & { id: string }> {
+): Promise<StayScheduleDetail> {
   return (await client.patch("/manage/stay/schedule", payload)).data;
 }
 
-export async function deleteStaySchedule(id: string): Promise<StaySchedule & { id: string }> {
-  return await client.delete("/manage/stay/schedule?id=" + id);
+export async function deleteStaySchedule(id: string): Promise<StayScheduleDetail> {
+  return (await client.delete(`/manage/stay/schedule?id=${id}`)).data;
 }
 
 export async function getStayList(): Promise<StayListItem[]> {

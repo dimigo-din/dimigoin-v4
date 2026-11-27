@@ -16,7 +16,7 @@ export const getStayStatus = (stay?: Stay | StayListItem | null): StayStatus => 
 
   if (now < earliest) return { label: "신청전", color: "Red" };
   if (now <= latest) return { label: "신청중", color: "Yellow" };
-  return { label: "마감", color: "Green" };
+  return { label: "신청마감", color: "Green" };
 };
 
 export const formatDateRange = (from?: string, to?: string) => {

@@ -22,6 +22,7 @@ import { type User } from "../../api/user.ts";
 import CheckBox from "../../components/CheckBox.tsx";
 import Loading from "../../components/Loading.tsx";
 import SearchStudent from "../../components/SearchStudent.tsx";
+import UnsavedChangesBar from "../../components/UnsavedChangesBar.tsx";
 import {
   UIBadge,
   UIButton,
@@ -51,7 +52,7 @@ const Wrapper = styled.div`
 
   display: grid;
   grid-template-columns: minmax(400px, 42%) minmax(0, 1fr);
-  gap: ${({ theme }) => theme.Component.Spacing[550]};
+  gap: ${({ theme }) => theme.Component.Spacing[500]};
   padding: ${({ theme }) => theme.Component.Spacing[550]};
 
   @media (max-width: 1200px) {
@@ -69,7 +70,7 @@ const LeftColumn = styled.div`
   min-height: 0;
   display: flex;
   flex-direction: column;
-  gap: ${({ theme }) => theme.Component.Spacing[400]};
+  gap: ${({ theme }) => theme.Component.Spacing[500]};
 `;
 
 /** 회색 영역 (Background/Secondary) */
@@ -353,37 +354,6 @@ const OutingFooter = styled.div`
   justify-content: space-between;
   flex-wrap: wrap;
   gap: ${({ theme }) => theme.Component.Spacing[300]};
-`;
-
-const SaveBar = styled.div`
-  position: sticky;
-  bottom: 0;
-  z-index: 2;
-  margin: auto -${({ theme }) => theme.Component.Spacing[200]} 0;
-  padding: ${({ theme }) => `${theme.Component.Spacing[300]} ${theme.Component.Spacing[200]} ${theme.Component.Spacing[500]}`};
-  background: linear-gradient(
-    to bottom,
-    transparent,
-    ${({ theme }) => theme.Colors.Background.Standard.Secondary} 24px
-  );
-`;
-
-const SaveBarInner = styled.div`
-  display: flex;
-  align-items: center;
-  gap: ${({ theme }) => theme.Component.Spacing[300]};
-  padding: ${({ theme }) => `${theme.Component.Spacing[300]} ${theme.Component.Spacing[300]} ${theme.Component.Spacing[300]} ${theme.Component.Spacing[500]}`};
-  border-radius: ${({ theme }) => theme.Component.Radius[400]};
-  border: 1px solid ${({ theme }) => theme.Colors.Line.Outline};
-  background-color: ${({ theme }) => theme.Colors.Components.Fill.Standard.Primary};
-  box-shadow: ${({ theme }) => theme.Component.Shadow.floating};
-  color: ${({ theme }) => theme.Colors.Content.Standard.Primary};
-  ${typo("Callout", "regular")}
-
-  > span {
-    flex: 1 1 auto;
-    min-width: 0;
-  }
 `;
 
 function ApplyStayPage() {
@@ -1469,28 +1439,18 @@ function ApplyStayPage() {
               })
             )}
 
-            <SaveBar>
-              {isDirty ? (
-                <SaveBarInner role="status">
-                  <span>
-                    {isNew
-                      ? "새 잔류 신청을 아직 저장하지 않았습니다."
-                      : "잔류 신청에 저장하지 않은 변경사항이 있습니다."}
-                  </span>
-                  <UIButton
-                    size="Small"
-                    tone="Grayscale"
-                    variant="Secondary"
-                    onClick={revertEditor}
-                  >
-                    {isNew ? "취소" : "되돌리기"}
-                  </UIButton>
-                  <UIButton size="Small" leadingIcon="check" onClick={() => edit()}>
-                    {isNew ? "신청 생성" : "변경사항 저장"}
-                  </UIButton>
-                </SaveBarInner>
-              ) : null}
-            </SaveBar>
+            <UnsavedChangesBar
+              visible={isDirty}
+              message={
+                isNew
+                  ? "새 잔류 신청을 아직 저장하지 않았습니다."
+                  : "잔류 신청에 저장하지 않은 변경사항이 있습니다."
+              }
+              revertLabel={isNew ? "취소" : "되돌리기"}
+              saveLabel={isNew ? "신청 생성" : "변경사항 저장"}
+              onRevert={revertEditor}
+              onSave={() => edit()}
+            />
           </>
         ) : (
           <EditorEmpty>
