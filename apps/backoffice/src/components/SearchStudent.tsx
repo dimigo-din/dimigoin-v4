@@ -2,44 +2,48 @@ import { useEffect, useState } from "react";
 import styled from "styled-components";
 import { getPersonalInformation, type PersonalInformation } from "../api/auth.ts";
 import { searchUser, type User } from "../api/user.ts";
-import { Input } from "../styles/components/input.ts";
+import { interaction, typo } from "../styles/mixins.ts";
+import { UIInput } from "./ui";
 
 const InputWrapper = styled.div`
   position: relative;
   width: 100%;
 `;
 
-const SuggestBox = styled.div`
-  width: 100%;
+/** 학생 검색 자동완성 목록 (다른 페이지에서도 재사용) */
+export const SuggestBox = styled.div`
   position: absolute;
-  top: calc(100% + 6px);
+  top: calc(100% + ${({ theme }) => theme.Component.Spacing[150]});
   left: 0;
   right: 0;
+  max-width: 80dvw;
   max-height: 30dvh;
   overflow-y: auto;
-  background-color: ${({ theme }) => theme.Colors.Background.Standard.Secondary};
+  padding: ${({ theme }) => theme.Component.Spacing[100]};
+  background-color: ${({ theme }) => theme.Colors.Components.Fill.Standard.Primary};
   border: 1px solid ${({ theme }) => theme.Colors.Line.Outline};
-  border-radius: 8px;
-  box-shadow: 0 6px 24px rgba(0,0,0,0.18);
+  border-radius: ${({ theme }) => theme.Component.Radius[400]};
+  box-shadow: ${({ theme }) => theme.Component.Shadow.floating};
   z-index: 20;
-  max-width: 80dvw;
 `;
 
-const SuggestItem = styled.div`
+export const SuggestItem = styled.div`
   width: 100%;
-  padding: 10px 12px;
-  font-size: ${({ theme }) => theme.Font.Paragraph_Large.size};
+  padding: ${({ theme }) => `${theme.Component.Spacing[200]} ${theme.Component.Spacing[300]}`};
+  border-radius: ${({ theme }) => theme.Component.Radius[300]};
   color: ${({ theme }) => theme.Colors.Content.Standard.Primary};
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: ${({ theme }) => theme.Component.Spacing[300]};
   cursor: pointer;
-  transition: background-color 120ms ease;
+  ${typo("Body", "regular")}
+  ${interaction()}
 
-  &:hover { background-color: ${({ theme }) => theme.Colors.Components.Interaction.Hover}; }
-  &:active { background-color: ${({ theme }) => theme.Colors.Components.Interaction.Pressed}; }
-
-  .meta { color: ${({ theme }) => theme.Colors.Content.Standard.Tertiary}; font-size: ${({ theme }) => theme.Font.Footnote.size}; }
+  .meta {
+    color: ${({ theme }) => theme.Colors.Content.Standard.Tertiary};
+    ${typo("Footnote", "weak")}
+  }
 `;
 
 interface SearchStudentProps {
@@ -104,14 +108,16 @@ function SearchStudent({
 
   return (
     <InputWrapper>
-      <Input
-        type={"search"}
-        placeholder={"학생 이름을 입력해주세요."}
+      <UIInput
+        type="search"
+        leadingIcon="search"
+        placeholder="학생 이름을 입력해주세요."
+        aria-label="학생 검색"
         onFocus={() => setIsSuggestOpen(!!nameSearch)}
         onBlur={() => setTimeout(() => setIsSuggestOpen(false), 120)}
-        onInput={(e) => setNameSearch?.((e.target as HTMLInputElement).value)}
-        value={nameSearch}
-        style={{ height: "5dvh", width: "100%" }}
+        onChange={(e) => setNameSearch?.(e.target.value)}
+        onClear={() => setNameSearch?.("")}
+        value={nameSearch ?? ""}
       />
       {isSuggestOpen && (
         <SuggestBox>

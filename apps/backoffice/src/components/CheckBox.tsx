@@ -1,45 +1,50 @@
-import styled from "styled-components";
-import CheckBoxOn from "../assets/icons/checkbox/check_box_checked.svg?react";
+import styled, { css } from "styled-components";
+import { interaction, typo } from "../styles/mixins.ts";
+import { UIIcon } from "./ui";
 
-const Element = styled.div<{ canceled: boolean }>`
-  min-height: 28px;
-  width: auto;
-  min-width: fit-content;
-
-  border-radius: 12px;
-  color: ${({ theme }) => theme.Colors.Content.Standard.Primary};
-  font-size: ${({ theme }) => theme.Font.Paragraph_Large.size};
-  line-height: 1;
-  font-weight: ${({ theme, canceled }) => (canceled ? theme.Font.Paragraph_Large.weight.regular : theme.Font.Paragraph_Large.weight.weak)};
-  transition: border-color 0.3s ease, font-weight 0.3s ease;
-
-  display: flex;
-  gap: 6px;
+const Root = styled.button<{ $checked: boolean }>`
+  display: inline-flex;
   align-items: center;
-  justify-content: flex-start;
-
+  gap: ${({ theme }) => theme.Component.Spacing[200]};
+  min-height: 28px;
   padding: 2px 4px;
+  border: 0;
+  border-radius: ${({ theme }) => theme.Component.Radius[200]};
+  background: transparent;
   white-space: nowrap;
   cursor: pointer;
-
-  > svg {
-    width: 18px;
-    height: 18px;
-    flex: 0 0 auto;
-  }
-
-  > p {
-    margin: 0;
-    white-space: nowrap;
-    word-break: keep-all;
-  }
-
-  path {
-    fill: ${({ theme, canceled }) => (canceled ? theme.Colors.Core.Brand.Primary : theme.Colors.Content.Standard.Quaternary)};
-    transition: fill 0.3s ease;
-  }
+  color: ${({ theme }) => theme.Colors.Content.Standard.Primary};
+  ${({ $checked }) => typo("Callout", $checked ? "regular" : "weak")}
+  ${interaction()}
 `;
 
+/** Atom / Control `Type=CheckFill` 의 시각 표현 */
+const Box = styled.span<{ $checked: boolean }>`
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: ${({ theme }) => theme.Component.Radius[100]};
+  transition: background-color 140ms ease;
+  ${({ theme, $checked }) =>
+    $checked
+      ? css`
+          background-color: ${theme.Colors.Core.Brand.Primary};
+          color: ${theme.Colors.Solid.White};
+        `
+      : css`
+          box-shadow: inset 0 0 0 1px ${theme.Colors.Line.Outline};
+          background-color: ${theme.Colors.Components.Fill.Standard.Primary};
+          color: transparent;
+        `}
+`;
+
+/**
+ * 라벨이 붙은 체크박스. (Atom / Control `CheckFill` + 텍스트)
+ * `canceled` 는 기존 호출부와의 호환을 위한 이름으로, 체크 여부를 뜻합니다.
+ */
 function CheckBox({
   text,
   canceled,
@@ -50,10 +55,18 @@ function CheckBox({
   onClick: () => void;
 }) {
   return (
-    <Element canceled={canceled} onClick={onClick}>
-      <CheckBoxOn />
-      <p>{text}</p>
-    </Element>
+    <Root
+      type="button"
+      role="checkbox"
+      aria-checked={canceled}
+      $checked={canceled}
+      onClick={onClick}
+    >
+      <Box $checked={canceled}>
+        <UIIcon name="check" size={16} />
+      </Box>
+      {text}
+    </Root>
   );
 }
 

@@ -1,11 +1,13 @@
-import React, { createContext, useContext, useState } from "react";
+import type React from "react";
+import { createContext, useCallback, useContext, useMemo, useState } from "react";
 import styled, { css, keyframes } from "styled-components";
-import ErrorIcon from "../assets/icons/error.svg?react";
-import InfoIcon from "../assets/icons/info.svg?react";
-import WarningIcon from "../assets/icons/warning.svg?react";
+import type { IconName } from "../components/ui/atoms/Icon.tsx";
+import { type ToastTone, UIToast } from "../components/ui/molecules/Toast.tsx";
+
+type ToastType = "info" | "warning" | "danger";
 
 interface ToastContextType {
-  showToast: (msg: string, type: "info" | "warning" | "danger") => void;
+  showToast: (msg: string, type?: ToastType) => void;
 }
 
 const ToastContext = createContext<ToastContextType | null>(null);
@@ -21,83 +23,59 @@ export function useToast() {
 interface ToastItem {
   id: number;
   text: string;
-  type: "info" | "warning" | "danger";
+  type: ToastType;
   isLeaving: boolean;
 }
+
+const appearance: Record<ToastType, { icon: IconName; tone: ToastTone }> = {
+  info: { icon: "info", tone: "Accent" },
+  warning: { icon: "report", tone: "Warning" },
+  danger: { icon: "report", tone: "Negative" },
+};
 
 const ToastArea = styled.div`
   position: fixed;
   top: 0;
   left: 0;
   right: 0;
-  bottom: 0;
+  z-index: 1000;
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  padding: 8px 0px;
+  align-items: center;
+  gap: ${({ theme }) => theme.Component.Spacing[200]};
+  padding: ${({ theme }) => theme.Component.Spacing[400]};
   pointer-events: none;
 `;
 
 const slideDown = keyframes`
-  from {
-    opacity: 0;
-    transform: translateY(-20%);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+  from { opacity: 0; transform: translateY(-20%); }
+  to { opacity: 1; transform: translateY(0); }
 `;
 
 const slideUpFadeOut = keyframes`
-  from {
-    opacity: 1;
-    transform: translateY(0);
-  }
-  to {
-    opacity: 0;
-    transform: translateY(-20%);
-  }
+  from { opacity: 1; transform: translateY(0); }
+  to { opacity: 0; transform: translateY(-20%); }
 `;
 
-const Toast = styled.div<{ leaving?: boolean }>`
-  display: flex;
-  flex-direction: row;
-  gap: 8px;
-  align-items: center;
-
-  width: fit-content;
-  margin: 0 auto;
-  background-color: ${({ theme }) => theme.Colors.Background.Standard.Primary};
-
-  border: 1px solid ${({ theme }) => theme.Colors.Line.Outline};
-  border-radius: 32px;
-  padding: 12px 16px;
-  overflow: hidden;
-  max-height: 200px; /* enough to fit one‑line or multi‑line toast */
-  transition: opacity 0.3s ease, transform 0.3s ease, max-height 0.3s ease, padding 0.3s ease;
-  font-size: ${({ theme }) => theme.Font.Callout.size};
-  white-space: pre-line;
-  text-align: center;
-
+const Animated = styled.div<{ $leaving: boolean }>`
   animation: ${slideDown} 0.3s ease;
-  
-  color: ${({ theme }) => theme.Colors.Content.Standard.Primary};
+  white-space: pre-line;
 
-  ${({ leaving }) =>
-    leaving &&
+  ${({ $leaving }) =>
+    $leaving &&
     css`
       animation: ${slideUpFadeOut} 0.3s ease forwards;
-      max-height: 0;
-      padding-top: 0;
-      padding-bottom: 0;
     `}
 `;
 
+/**
+ * Molecule / Inform/Toast 를 띄우는 Provider.
+ * 사용: `const { showToast } = useToast(); showToast("저장되었습니다.", "info");`
+ */
 export function ToastProvider({ children }: { children: React.ReactNode }) {
   const [messages, setMessages] = useState<ToastItem[]>([]);
 
-  const showToast = (msg: string, type: "info" | "warning" | "danger" = "info") => {
+  const showToast = useCallback((msg: string, type: ToastType = "info") => {
     const id = Date.now() + Math.random();
     setMessages((prev) => [...prev, { id, text: msg, type, isLeaving: false }]);
 
@@ -107,18 +85,19 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
         setMessages((prev) => prev.filter((m) => m.id !== id));
       }, 300);
     }, 2000);
-  };
+  }, []);
+
+  const value = useMemo(() => ({ showToast }), [showToast]);
 
   return (
-    <ToastContext.Provider value={{ showToast }}>
-      <ToastArea>
+    <ToastContext.Provider value={value}>
+      <ToastArea aria-live="polite">
         {messages.map((m) => (
-          <Toast key={m.id} leaving={m.isLeaving}>
-            {m.type === "info" ? <InfoIcon /> : null}
-            {m.type === "warning" ? <WarningIcon /> : null}
-            {m.type === "danger" ? <ErrorIcon /> : null}
-            {m.text}
-          </Toast>
+          <Animated key={m.id} $leaving={m.isLeaving}>
+            <UIToast icon={appearance[m.type].icon} tone={appearance[m.type].tone}>
+              {m.text}
+            </UIToast>
+          </Animated>
         ))}
       </ToastArea>
       {children}

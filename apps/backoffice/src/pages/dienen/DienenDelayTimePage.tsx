@@ -1,135 +1,54 @@
 import { useEffect, useMemo, useState } from "react";
 import styled from "styled-components";
 import { delayMealTimeline, getMealTimeline, type MealTimelineData } from "../../api/dienen.ts";
-import { UIDivider } from "../../components/ui";
-import { UIButton, UIInputField } from "../../components/ui";
+import {
+  UIActionButton,
+  UIButton,
+  UIDivider,
+  UIField,
+  UIHeader,
+  UIIconButton,
+  UIInputField,
+  UIOption,
+  UISectionHeader,
+} from "../../components/ui";
+import { EmptyState, PageContainer, Panel } from "../../layouts/PageLayout.tsx";
 import { useToast } from "../../providers/ToastProvider.tsx";
+import { typo } from "../../styles/mixins.ts";
 
-const Wrapper = styled.div`
-  width: 100%;
-  height: 100%;
-  padding: 24px;
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  overflow: auto;
-
-  @media (max-width: 900px) {
-    padding: 12px;
-    min-height: 100%;
-  }
-`;
-
-const Panel = styled.section`
-  background: ${({ theme }) => theme.Colors.Background.Standard.Secondary};
-  border-radius: 12px;
-  padding: 16px;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-
+const Content = styled(Panel)`
   @media (max-width: 900px) {
     flex: 1;
   }
 `;
 
-const Title = styled.h2`
-  margin: 0;
-  color: ${({ theme }) => theme.Colors.Content.Standard.Primary};
-  font-size: ${({ theme }) => theme.Font.Title.size};
-`;
-
-const Sub = styled.p`
-  margin: 0;
-  color: ${({ theme }) => theme.Colors.Content.Standard.Secondary};
-  font-size: ${({ theme }) => theme.Font.Footnote.size};
-`;
-
-const FieldRow = styled.div`
-  display: flex;
-  gap: 12px;
-  align-items: center;
-
-  @media (max-width: 900px) {
-    flex-direction: column;
-    align-items: stretch;
-  }
-`;
-
-const CounterBox = styled.div`
-  width: 100%;
-  max-width: 320px;
-  height: 44px;
-  border-radius: ${({ theme }) => theme.Component.Radius[400]};
-  background: ${({ theme }) => theme.Colors.Background.Standard.Tertiary};
-  display: grid;
-  grid-template-columns: 44px 1fr 44px;
-  align-items: stretch;
-  overflow: hidden;
-
-  @media (max-width: 900px) {
-    max-width: none;
-  }
-`;
-
-const CounterButton = styled.button`
-  border: 0;
-  background: ${({ theme }) => theme.Colors.Background.Standard.Tertiary};
-  color: ${({ theme }) => theme.Colors.Content.Standard.Primary};
-  font-size: ${({ theme }) => theme.Font.Headline.size};
-  font-weight: ${({ theme }) => theme.Font.Headline.weight.strong};
-`;
-
-const CounterValue = styled.div`
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: ${({ theme }) => theme.Colors.Content.Standard.Primary};
-  font-size: ${({ theme }) => theme.Font.Callout.size};
-  font-weight: ${({ theme }) => theme.Font.Callout.weight.strong};
-`;
-
 const TimeList = styled.div`
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
+  gap: ${({ theme }) => theme.Component.Spacing[200]};
 
   @media (max-width: 900px) {
     grid-template-columns: 1fr;
   }
 `;
 
-const TimeCard = styled.button<{ $selected: boolean }>`
-  border: 0;
-  background: ${({ theme, $selected }) => ($selected ? theme.Colors.Core.Brand.Tertiary : theme.Colors.Background.Standard.Tertiary)};
-  border-radius: 10px;
-  padding: 10px 12px;
-  text-align: left;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
+const Counter = styled.div`
+  display: inline-flex;
+  align-items: center;
+  gap: ${({ theme }) => theme.Component.Spacing[300]};
 `;
 
-const TimeTitle = styled.strong`
+const CounterValue = styled.output`
+  min-width: 64px;
+  text-align: center;
   color: ${({ theme }) => theme.Colors.Content.Standard.Primary};
-  font-size: ${({ theme }) => theme.Font.Callout.size};
-`;
-
-const TimeMeta = styled.span`
-  color: ${({ theme }) => theme.Colors.Content.Standard.Secondary};
-  font-size: ${({ theme }) => theme.Font.Footnote.size};
-`;
-
-const EmptyText = styled.p`
-  margin: 0;
-  color: ${({ theme }) => theme.Colors.Content.Standard.Tertiary};
-  font-size: ${({ theme }) => theme.Font.Body.size};
+  ${typo("Headline", "strong")}
 `;
 
 const ActionSection = styled.div`
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: ${({ theme }) => theme.Component.Spacing[400]};
   margin-top: auto;
 `;
 
@@ -259,83 +178,99 @@ export default function DienenDelayTimePage() {
     }
   };
 
-  return (
-    <Wrapper>
-      <Panel>
-        <Title>급식 시간 미루기</Title>
-        <Sub>
-          오늘 급식 시간표에서 시간을 선택하고, 몇 분 미룰지 지정합니다. 여러 시간대를 선택할 수
-          있습니다.
-        </Sub>
+  const summary =
+    selectedSources.length > 0
+      ? `${selectedSources.map((src) => `${src} → ${addMinutes(src, delayMinutes)}`).join(", ")} (${selectedSources.length}개 시간대, ${delayMinutes}분 미루기)`
+      : "시간을 먼저 선택해주세요.";
 
-        <FieldRow>
-          <UIButton
-            variant={{ size: "Medium", theme: "Grayscale", style: "Secondary" }}
-            onClick={loadTodayTimeline}
-            disabled={isLoading}
-          >
-            오늘 시간표 다시 불러오기
-          </UIButton>
-        </FieldRow>
+  return (
+    <PageContainer>
+      <Content>
+        <UIHeader
+          size="Small"
+          title="급식 시간 미루기"
+          content="오늘 급식 시간표에서 시간을 선택하고, 몇 분 미룰지 지정합니다. 여러 시간대를 선택할 수 있습니다."
+        />
+
+        <UISectionHeader
+          size="Small"
+          leftIcon="schedule"
+          title="오늘 급식 시간"
+          value={selectedSources.length > 0 ? `${selectedSources.length}개 선택` : undefined}
+          trailing={
+            <UIButton
+              size="Small"
+              tone="Grayscale"
+              variant="Secondary"
+              leadingIcon="replay"
+              onClick={loadTodayTimeline}
+              disabled={isLoading}
+            >
+              다시 불러오기
+            </UIButton>
+          }
+        />
 
         {timeOptions.length === 0 ? (
-          <EmptyText>
+          <EmptyState>
             {isLoading ? "오늘 시간표를 불러오는 중..." : "오늘 등록된 급식 시간이 없습니다."}
-          </EmptyText>
+          </EmptyState>
         ) : (
           <TimeList>
             {timeOptions.map((item) => (
-              <TimeCard
+              <UIOption
                 key={item.time}
-                $selected={selectedSources.includes(item.time)}
+                active={selectedSources.includes(item.time)}
+                label={item.time}
+                subLabel={item.meta}
                 onClick={() => toggleSource(item.time)}
-              >
-                <TimeTitle>{item.time}</TimeTitle>
-                <TimeMeta>{item.meta}</TimeMeta>
-              </TimeCard>
+              />
             ))}
           </TimeList>
         )}
 
         <ActionSection>
           <UIDivider />
-          <FieldRow>
-            <CounterBox>
-              <CounterButton type="button" onClick={() => updateMinutes(-1)}>
-                &lt;
-              </CounterButton>
-              <CounterValue>{delayMinutes}분</CounterValue>
-              <CounterButton type="button" onClick={() => updateMinutes(1)}>
-                &gt;
-              </CounterButton>
-            </CounterBox>
-          </FieldRow>
+          <UIField title="미룰 시간">
+            <Counter>
+              <UIIconButton
+                icon="remove"
+                tone="Grayscale"
+                aria-label="1분 줄이기"
+                onClick={() => updateMinutes(-1)}
+                disabled={delayMinutes <= 1}
+              />
+              <CounterValue aria-live="polite">{delayMinutes}분</CounterValue>
+              <UIIconButton
+                icon="add"
+                tone="Grayscale"
+                aria-label="1분 늘리기"
+                onClick={() => updateMinutes(1)}
+                disabled={delayMinutes >= 120}
+              />
+            </Counter>
+          </UIField>
 
-          <FieldRow>
-            <UIInputField
-              placeholder="미루기 사유 (선택사항)"
-              value={delayReason}
-              onChange={(e) => setDelayReason(e.target.value)}
-              disabled={isLoading}
-            />
-          </FieldRow>
+          <UIInputField
+            title="미루기 사유"
+            subLabel="비워두면 '급식 시간이 미뤄졌습니다.' 로 안내됩니다."
+            placeholder="미루기 사유 (선택사항)"
+            value={delayReason}
+            onChange={(e) => setDelayReason(e.target.value)}
+            onClear={() => setDelayReason("")}
+            disabled={isLoading}
+          />
 
-          <Sub>
-            {selectedSources.length > 0
-              ? selectedSources.map((s) => `${s} → ${addMinutes(s, delayMinutes)}`).join(", ") +
-                ` (${selectedSources.length}개 시간대, ${delayMinutes}분 미루기)`
-              : "시간을 먼저 선택해주세요."}
-          </Sub>
-
-          <UIButton
-            variant={{ size: "Medium" }}
-            onClick={submit}
-            disabled={isLoading || selectedSources.length === 0}
-          >
-            미루기 적용
-          </UIButton>
+          <UIActionButton
+            primary={{
+              label: "미루기 적용",
+              onClick: submit,
+              disabled: isLoading || selectedSources.length === 0,
+            }}
+            subLabel={summary}
+          />
         </ActionSection>
-      </Panel>
-    </Wrapper>
+      </Content>
+    </PageContainer>
   );
 }

@@ -11,9 +11,18 @@ import {
 } from "../../api/frigo.ts";
 import { searchUser, type User } from "../../api/user.ts";
 import Loading from "../../components/Loading.tsx";
+import { SuggestBox, SuggestItem } from "../../components/SearchStudent.tsx";
+import {
+  UIButton,
+  UIChipGroup,
+  UIInput,
+  UIItemList,
+  UISectionHeader,
+  UISegmentedControl,
+  UISelect,
+} from "../../components/ui";
+import { Panel } from "../../layouts/PageLayout.tsx";
 import { useToast } from "../../providers/ToastProvider.tsx";
-import { Button } from "../../styles/components/button.ts";
-import { Input } from "../../styles/components/input.ts";
 import { ExportFrigoAppliesToExcel } from "../../utils/frigo2excel.ts";
 
 const Wrapper = styled.div`
@@ -21,40 +30,36 @@ const Wrapper = styled.div`
   width: 100%;
 
   display: flex;
-  flex-direction: row;
   align-items: stretch;
-
-  gap: 24px;
-  padding: 24px;
+  gap: ${({ theme }) => theme.Component.Spacing[550]};
+  padding: ${({ theme }) => theme.Component.Spacing[550]};
   overflow-y: auto;
 
   @media (max-width: 1200px) {
-    gap: 16px;
-    padding: 16px;
+    gap: ${({ theme }) => theme.Component.Spacing[400]};
+    padding: ${({ theme }) => theme.Component.Spacing[400]};
   }
 
   @media (max-width: 900px) {
     height: auto;
     min-height: 100%;
     flex-direction: column;
-    padding: 12px;
+    padding: ${({ theme }) => theme.Component.Spacing[300]};
   }
 `;
 
 const ApplyList = styled.div`
-  width: 65%;
+  width: 62%;
   min-width: 0;
   height: 100%;
 
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: ${({ theme }) => theme.Component.Spacing[200]};
 
-  border-radius: 12px;
+  border-radius: ${({ theme }) => theme.Component.Radius[400]};
   background-color: ${({ theme }) => theme.Colors.Background.Standard.Secondary};
-
-  padding: 10px;
-
+  padding: ${({ theme }) => theme.Component.Spacing[300]};
   overflow-y: auto;
 
   @media (max-width: 900px) {
@@ -68,143 +73,33 @@ const ControllerBox = styled.div`
   flex: 1;
   min-width: 0;
   height: 100%;
-  
+
   display: flex;
   flex-direction: column;
-  
-  gap: 16px;
+  gap: ${({ theme }) => theme.Component.Spacing[400]};
 
   @media (max-width: 900px) {
     height: auto;
   }
 `;
 
-const FitController = styled.div`
-  height: fit-content;
-  width: 100%;
-  
-  display: flex;
-  flex-direction: column;
+const Apply = styled(UIItemList)`
+  background-color: ${({ theme }) => theme.Colors.Components.Fill.Standard.Primary};
 
-  border-radius: 12px;
-  background-color: ${({ theme }) => theme.Colors.Background.Standard.Secondary};
-
-  padding: 16px;
-  gap: 8px;
-`;
-
-const StretchController = styled.div`
-  flex: 1;
-  width: 100%;
-  
-  display: flex;
-  flex-direction: column;
-
-  border-radius: 12px;
-  background-color: ${({ theme }) => theme.Colors.Background.Standard.Secondary};
-
-  padding: 16px;
-  gap: 8px;
-`;
-
-const ExportButton = styled.div`
-  height: 5dvh;
-  width: 100%;
-
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-`;
-
-const SelectionRow = styled.div<{ height?: string; width?: string }>`
-  margin-left: ${({ width }) => (width ? "none" : "2%")};
-  
-  height: ${({ height }) => height || "4dvh"};
-  width: ${({ width }) => width || "18%"};
-  display: flex;
-  flex-direction: row;
-  align-items: center;
-  justify-content: space-evenly;
-  font-size: ${({ theme }) => theme.Font.Callout.size};
-  
-  border: 1px solid ${({ theme }) => theme.Colors.Line.Outline};
-  border-radius: 12px;
-  
-  overflow: hidden;
-`;
-
-const SelectionItem = styled.div<{ border?: boolean; selected: boolean }>`
-  flex: 1;
-  
-  height: 100%;
-  
-  text-align: center;
-  align-content: center;
-  
-  color: ${({ theme, selected }) => (selected ? theme.Colors.Solid.White : theme.Colors.Content.Standard.Primary)};
-  
-  border-left: ${({ theme, border }) => (border ? `1px solid ${theme.Colors.Line.Outline}` : "none")};
-  
-  background-color: ${({ theme, selected }) => (selected ? theme.Colors.Core.Brand.Primary : "none")};
-`;
-
-const Apply = styled.div`
-  flex: 0 0 auto;
-  
-  height: 6dvh;
-  
-  display: flex;
-  flex-direction: row;
-  justify-content: space-between;
-  align-items: center;
-  
-  border-radius: 8px;
-  
-  background-color: ${({ theme }) => theme.Colors.Background.Standard.Tertiary};
-  padding: 0 2dvh;
-  
-  color: ${({ theme }) => theme.Colors.Content.Standard.Primary};
-  
-  > .left {
-    display: flex;
-    flex-direction: row;
-    
-    align-items: center;
-    
-    gap: 0.5vw;
-    
-    .name {
-      font-size: ${({ theme }) => theme.Font.Title.size};
-    }
-    .detail {
-      font-size: ${({ theme }) => theme.Font.Headline.size};
-      color: ${({ theme }) => theme.Colors.Content.Standard.Secondary};
-      
-      > .when {
-        font-size: ${({ theme }) => theme.Font.Headline.size};
-        background-color: ${({ theme }) => theme.Colors.Background.Standard.Tertiary};
-        appearance: none;
-        -webkit-appearance: none;
-        -moz-appearance: none;
-        color: ${({ theme }) => theme.Colors.Content.Standard.Secondary};
-        border: none;
-        border-radius: 8px;
-        
-        padding: 2px;
-
-        width: auto;
-      }
-    }
-  }
-  
-  > .right {
-    
+  @media (max-width: 1200px) {
+    flex-wrap: wrap;
   }
 `;
 
-const Text = styled.p`
-  color: ${({ theme }) => theme.Colors.Content.Standard.Primary};
-  font-size: ${({ theme }) => theme.Font.Callout.size};
+const ApplyActions = styled.div`
+  display: flex;
+  align-items: center;
+  gap: ${({ theme }) => theme.Component.Spacing[200]};
+  flex-wrap: wrap;
+`;
+
+const TimingSelect = styled(UISelect)`
+  width: 240px;
 `;
 
 const InputWrapper = styled.div`
@@ -212,36 +107,18 @@ const InputWrapper = styled.div`
   width: 100%;
 `;
 
-const SuggestBox = styled.div`
-  position: absolute;
-  top: calc(100% + 6px);
-  left: 0;
-  right: 0;
-  max-height: 30dvh;
-  overflow-y: auto;
-  background-color: ${({ theme }) => theme.Colors.Background.Standard.Secondary};
-  border: 1px solid ${({ theme }) => theme.Colors.Line.Outline};
-  border-radius: 8px;
-  box-shadow: 0 6px 24px rgba(0,0,0,0.18);
-  z-index: 20;
-  width: 100%;
-`;
+const TIMING_OPTIONS: { label: string; value: FrigoTiming }[] = [
+  { label: "방과후", value: "afterschool" },
+  { label: "저녁시간", value: "dinner" },
+  { label: "야간자율학습 1타임 이후", value: "after_1st_study" },
+  { label: "야간자율학습 2타임 이후", value: "after_2nd_study" },
+];
 
-const SuggestItem = styled.div`
-  padding: 10px 12px;
-  font-size: ${({ theme }) => theme.Font.Paragraph_Large.size};
-  color: ${({ theme }) => theme.Colors.Content.Standard.Primary};
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  cursor: pointer;
-  transition: background-color 120ms ease;
-  
-  &:hover { background-color: ${({ theme }) => theme.Colors.Components.Interaction.Hover}; }
-  &:active { background-color: ${({ theme }) => theme.Colors.Components.Interaction.Pressed}; }
-
-  .meta { color: ${({ theme }) => theme.Colors.Content.Standard.Tertiary}; font-size: ${({ theme }) => theme.Font.Footnote.size}; }
-`;
+type AuditValue = "approved" | "pending" | "rejected";
+const toAudit = (approved: boolean | null | undefined): AuditValue =>
+  approved === true ? "approved" : approved === false ? "rejected" : "pending";
+const fromAudit = (v: AuditValue): boolean | null =>
+  v === "approved" ? true : v === "rejected" ? false : null;
 
 function FrigoPage() {
   const { showToast } = useToast();
@@ -355,6 +232,9 @@ function FrigoPage() {
     };
   }, [nameSearch]);
 
+  const countBy = (pred: (a: FrigoApply) => boolean) => (applies ? applies.filter(pred).length : 0);
+  const total = applies?.length ?? 0;
+
   return (
     <Wrapper>
       <ApplyList>
@@ -372,86 +252,58 @@ function FrigoPage() {
               if (a.user.class !== b.user.class) return a.user.class - b.user.class;
               return a.user.number - b.user.number;
             })
-            .map((a) => {
-              return (
-                <Apply key={a.id}>
-                  <div className={"left"}>
-                    <div className="name">
-                      {a.user.grade}
-                      {a.user.class}
-                      {("0" + a.user.number).slice(-2)} {a.user.name} (
-                      {a.user.gender === "male" ? "남" : "여"})
-                    </div>
-                    <div className="detail">
-                      {a.reason}/ &nbsp;
-                      <select
-                        className={"when"}
-                        value={a.timing}
-                        onInput={(e) => {
-                          updateFrigo({
-                            user: a.user.id,
-                            timing: (e.target as HTMLInputElement).value as FrigoTiming,
-                            reason: a.reason,
-                          });
-                        }}
-                      >
-                        {/*"afterschool" | "dinner" | "after_1st_study" | "after_2nd_study";*/}
-                        <option value="afterschool">방과후</option>
-                        <option value="dinner">저녁시간</option>
-                        <option value="after_1st_study">야간자율학습 1타임 이후</option>
-                        <option value="after_2nd_study">야간자율학습 2타임 이후</option>
-                      </select>
-                    </div>
-                  </div>
-                  <div className={"right"}>
-                    <SelectionRow width={"10dvw"}>
-                      <SelectionItem
-                        selected={a.approved == true}
-                        onClick={() => {
-                          updateState(a.id, true);
-                        }}
-                      >
-                        허가
-                      </SelectionItem>
-                      <SelectionItem
-                        selected={a.approved == null}
-                        border={true}
-                        onClick={() => {
-                          updateState(a.id, null);
-                        }}
-                      >
-                        검토
-                      </SelectionItem>
-                      <SelectionItem
-                        selected={a.approved == false}
-                        border={true}
-                        onClick={() => {
-                          updateState(a.id, false);
-                        }}
-                      >
-                        반려
-                      </SelectionItem>
-                    </SelectionRow>
-                  </div>
-                </Apply>
-              );
-            })
+            .map((a) => (
+              <Apply
+                key={a.id}
+                title={`${a.user.grade}${a.user.class}${("0" + a.user.number).slice(-2)} ${a.user.name} (${a.user.gender === "male" ? "남" : "여"})`}
+                content={a.reason}
+                trailing={
+                  <ApplyActions>
+                    <TimingSelect
+                      aria-label="귀가 시간"
+                      value={a.timing}
+                      options={TIMING_OPTIONS}
+                      onChange={(e) => {
+                        updateFrigo({
+                          user: a.user.id,
+                          timing: e.target.value as FrigoTiming,
+                          reason: a.reason,
+                        });
+                      }}
+                    />
+                    <UISegmentedControl<AuditValue>
+                      aria-label="승인 상태"
+                      fullWidth={false}
+                      value={toAudit(a.approved)}
+                      onChange={(v) => updateState(a.id, fromAudit(v))}
+                      items={[
+                        { label: "허가", value: "approved" },
+                        { label: "검토", value: "pending" },
+                        { label: "반려", value: "rejected" },
+                      ]}
+                    />
+                  </ApplyActions>
+                }
+              />
+            ))
         ) : (
           <Loading />
         )}
       </ApplyList>
       <ControllerBox>
-        <FitController>
-          <Text>신청하기</Text>
+        <Panel>
+          <UISectionHeader size="Small" leftIcon="add" title="신청하기" />
           <InputWrapper>
-            <Input
-              type={"search"}
-              placeholder={"학생 이름을 입력해주세요."}
+            <UIInput
+              type="search"
+              leadingIcon="search"
+              placeholder="학생 이름을 입력해주세요."
+              aria-label="학생 검색"
               onFocus={() => setIsSuggestOpen(!!nameSearch)}
               onBlur={() => setTimeout(() => setIsSuggestOpen(false), 120)}
-              onInput={(e) => setNameSearch((e.target as HTMLInputElement).value)}
+              onChange={(e) => setNameSearch(e.target.value)}
+              onClear={() => setNameSearch("")}
               value={nameSearch}
-              style={{ height: "5dvh", width: "100%" }}
             />
             {isSuggestOpen && (
               <SuggestBox>
@@ -490,147 +342,87 @@ function FrigoPage() {
               </SuggestBox>
             )}
           </InputWrapper>
-          <Input
-            placeholder={"사유를 입력해주세요"}
-            onInput={(e) => setNewReason((e.target as HTMLInputElement).value)}
-            value={newReason!}
-            style={{ height: "5dvh", width: "100%" }}
+          <UIInput
+            placeholder="사유를 입력해주세요"
+            aria-label="사유"
+            onChange={(e) => setNewReason(e.target.value)}
+            value={newReason ?? ""}
           />
-          <SelectionRow width={"100%"}>
-            <SelectionItem
-              selected={newTiming === "afterschool"}
-              onClick={() => setNewTiming("afterschool")}
-            >
-              종례 후
-            </SelectionItem>
-            <SelectionItem
-              selected={newTiming === "dinner"}
-              border={true}
-              onClick={() => setNewTiming("dinner")}
-            >
-              저녁시간
-            </SelectionItem>
-            <SelectionItem
-              selected={newTiming === "after_1st_study"}
-              border={true}
-              onClick={() => setNewTiming("after_1st_study")}
-            >
-              야자1T
-            </SelectionItem>
-            <SelectionItem
-              selected={newTiming === "after_2nd_study"}
-              border={true}
-              onClick={() => setNewTiming("after_2nd_study")}
-            >
-              야자2T
-            </SelectionItem>
-          </SelectionRow>
-          <Button
-            disabled={!canApply}
-            onClick={() => apply()}
-            style={{ height: "5dvh", padding: 0 }}
-          >
+          <UIChipGroup<FrigoTiming | "">
+            tone="Accent"
+            aria-label="귀가 시간"
+            value={newTiming ?? ""}
+            onChange={(v) => setNewTiming(v === "" ? null : v)}
+            items={[
+              { label: "종례 후", value: "afterschool" },
+              { label: "저녁시간", value: "dinner" },
+              { label: "야자1T", value: "after_1st_study" },
+              { label: "야자2T", value: "after_2nd_study" },
+            ]}
+          />
+          <UIButton fullWidth disabled={!canApply} onClick={() => apply()}>
             신청하기
-          </Button>
-        </FitController>
-        <StretchController>
-          <Text>분류</Text>
-          <Input
+          </UIButton>
+        </Panel>
+        <Panel style={{ flex: 1 }}>
+          <UISectionHeader size="Small" leftIcon="filter" title="분류" value={`${total}건`} />
+          <UIInput
+            leadingIcon="search"
             value={filterName}
-            onInput={(e) => setFilterName((e.target as HTMLInputElement).value)}
-            placeholder={"이름을 입력해주세요."}
-            style={{ height: "5dvh", paddingTop: 0, paddingBottom: 0 }}
+            onChange={(e) => setFilterName(e.target.value)}
+            onClear={() => setFilterName("")}
+            placeholder="이름을 입력해주세요."
+            aria-label="이름으로 찾기"
           />
-          <SelectionRow width={"100%"}>
-            <SelectionItem selected={filterGrade === 1} onClick={() => setFilterGrade(1)}>
-              1학년 ({applies && applies.filter((a) => a.user.grade === 1).length}건)
-            </SelectionItem>
-            <SelectionItem
-              selected={filterGrade === 2}
-              border={true}
-              onClick={() => setFilterGrade(2)}
-            >
-              2학년 ({applies && applies.filter((a) => a.user.grade === 2).length}건)
-            </SelectionItem>
-            <SelectionItem
-              selected={filterGrade === 3}
-              border={true}
-              onClick={() => setFilterGrade(3)}
-            >
-              3학년 ({applies && applies.filter((a) => a.user.grade === 3).length}건)
-            </SelectionItem>
-            <SelectionItem
-              selected={filterGrade === null}
-              border={true}
-              onClick={() => setFilterGrade(null)}
-            >
-              모두 ({applies && applies.length}건)
-            </SelectionItem>
-          </SelectionRow>
-          <SelectionRow width={"100%"}>
-            <SelectionItem
-              selected={filterGender === "male"}
-              onClick={() => setFilterGender("male")}
-            >
-              남 ({applies && applies.filter((a) => a.user.gender === "male").length}건)
-            </SelectionItem>
-            <SelectionItem
-              selected={filterGender === "female"}
-              border={true}
-              onClick={() => setFilterGender("female")}
-            >
-              여 ({applies && applies.filter((a) => a.user.gender === "female").length}건)
-            </SelectionItem>
-            <SelectionItem
-              selected={filterGender === null}
-              border={true}
-              onClick={() => setFilterGender(null)}
-            >
-              모두 ({applies && applies.length}건)
-            </SelectionItem>
-          </SelectionRow>
-          <SelectionRow width={"100%"}>
-            <SelectionItem selected={filterState === true} onClick={() => setFilterState(true)}>
-              허가 ({applies && applies.filter((a) => a.approved === true).length}건)
-            </SelectionItem>
-            <SelectionItem
-              selected={filterState === null}
-              border={true}
-              onClick={() => setFilterState(null)}
-            >
-              검토 ({applies && applies.filter((a) => a.approved === null).length}건)
-            </SelectionItem>
-            <SelectionItem
-              selected={filterState === false}
-              border={true}
-              onClick={() => setFilterState(false)}
-            >
-              불허 ({applies && applies.filter((a) => a.approved === false).length}건)
-            </SelectionItem>
-            <SelectionItem
-              selected={filterState === undefined}
-              border={true}
-              onClick={() => setFilterState(undefined)}
-            >
-              모두 ({applies && applies.length}건)
-            </SelectionItem>
-          </SelectionRow>
-        </StretchController>
-        <FitController>
-          <Text>파일 내보내기</Text>
-          <ExportButton>
-            <Button
-              style={{ height: "100%", fontSize: "14px", padding: "0 8px" }}
-              onClick={() => {
-                ExportFrigoAppliesToExcel(applies?.filter((a) => a.approved === true) || [], {
-                  filename: `금요귀가 신청 현황(${applies?.[0]?.week ? new Date(new Date(applies[0].week).getTime() + 5 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10) : new Date().toISOString().slice(0, 10)})`,
-                });
-              }}
-            >
-              내보내기
-            </Button>
-          </ExportButton>
-        </FitController>
+          <UIChipGroup
+            aria-label="학년"
+            value={filterGrade === null ? "all" : String(filterGrade)}
+            onChange={(v) => setFilterGrade(v === "all" ? null : (Number(v) as 1 | 2 | 3))}
+            items={[
+              { label: `1학년 (${countBy((a) => a.user.grade === 1)}건)`, value: "1" },
+              { label: `2학년 (${countBy((a) => a.user.grade === 2)}건)`, value: "2" },
+              { label: `3학년 (${countBy((a) => a.user.grade === 3)}건)`, value: "3" },
+              { label: `모두 (${total}건)`, value: "all" },
+            ]}
+          />
+          <UIChipGroup
+            aria-label="성별"
+            value={filterGender ?? "all"}
+            onChange={(v) => setFilterGender(v === "all" ? null : (v as "male" | "female"))}
+            items={[
+              { label: `남 (${countBy((a) => a.user.gender === "male")}건)`, value: "male" },
+              { label: `여 (${countBy((a) => a.user.gender === "female")}건)`, value: "female" },
+              { label: `모두 (${total}건)`, value: "all" },
+            ]}
+          />
+          <UIChipGroup
+            aria-label="승인 상태"
+            value={filterState === undefined ? "all" : toAudit(filterState)}
+            onChange={(v) => setFilterState(v === "all" ? undefined : fromAudit(v as AuditValue))}
+            items={[
+              { label: `허가 (${countBy((a) => a.approved === true)}건)`, value: "approved" },
+              { label: `검토 (${countBy((a) => a.approved === null)}건)`, value: "pending" },
+              { label: `불허 (${countBy((a) => a.approved === false)}건)`, value: "rejected" },
+              { label: `모두 (${total}건)`, value: "all" },
+            ]}
+          />
+        </Panel>
+        <Panel>
+          <UISectionHeader size="Small" leftIcon="download" title="파일 내보내기" />
+          <UIButton
+            tone="Grayscale"
+            variant="Secondary"
+            leadingIcon="download"
+            fullWidth
+            onClick={() => {
+              ExportFrigoAppliesToExcel(applies?.filter((a) => a.approved === true) || [], {
+                filename: `금요귀가 신청 현황(${applies?.[0]?.week ? new Date(new Date(applies[0].week).getTime() + 5 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10) : new Date().toISOString().slice(0, 10)})`,
+              });
+            }}
+          >
+            허가된 신청 엑셀로 내보내기
+          </UIButton>
+        </Panel>
       </ControllerBox>
     </Wrapper>
   );

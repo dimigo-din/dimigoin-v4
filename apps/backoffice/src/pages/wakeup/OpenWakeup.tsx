@@ -2,6 +2,7 @@ import { AxiosError } from "axios";
 import { useState } from "react";
 import styled from "styled-components";
 import { getTodayWakeup } from "../../api/wakeup.ts";
+import { UIButton, UIButtonGroup, UIHeader } from "../../components/ui";
 import { useToast } from "../../providers/ToastProvider.tsx";
 
 const Wrapper = styled.div`
@@ -11,60 +12,23 @@ const Wrapper = styled.div`
   align-items: center;
   justify-content: center;
   background: ${({ theme }) => theme.Colors.Background.Standard.Primary};
-  padding: 16px;
+  padding: ${({ theme }) => theme.Component.Spacing[400]};
 `;
 
 const Card = styled.div`
   width: min(420px, 100%);
-  border: 1px solid ${({ theme }) => theme.Colors.Line.Outline};
-  border-radius: 12px;
+  border-radius: ${({ theme }) => theme.Component.Radius[600]};
   background: ${({ theme }) => theme.Colors.Background.Standard.Secondary};
-  padding: 20px;
+  padding: ${({ theme }) => theme.Component.Spacing[500]};
 
   display: flex;
   flex-direction: column;
-  gap: 12px;
-`;
-
-const Title = styled.h1`
-  margin: 0;
-  color: ${({ theme }) => theme.Colors.Content.Standard.Primary};
-  font-size: ${({ theme }) => theme.Font.Title.size};
-  line-height: ${({ theme }) => theme.Font.Title.lineHeight};
-  font-weight: ${({ theme }) => theme.Font.Title.weight.strong};
-`;
-
-const Desc = styled.p`
-  margin: 0;
-  color: ${({ theme }) => theme.Colors.Content.Standard.Secondary};
-  font-size: ${({ theme }) => theme.Font.Paragraph_Small.size};
-  line-height: ${({ theme }) => theme.Font.Paragraph_Small.lineHeight};
-`;
-
-const ActionRow = styled.div`
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 10px;
+  gap: ${({ theme }) => theme.Component.Spacing[500]};
 
   @media (max-width: 480px) {
-    grid-template-columns: 1fr;
-  }
-`;
-
-const ActionButton = styled.button`
-  min-height: 48px;
-  border-radius: ${({ theme }) => theme.Component.Radius[400]};
-  border: 1px solid ${({ theme }) => theme.Colors.Core.Brand.Primary};
-  background: ${({ theme }) => theme.Colors.Core.Brand.Primary};
-  color: ${({ theme }) => theme.Colors.Solid.White};
-
-  font-size: ${({ theme }) => theme.Font.Body.size};
-  line-height: ${({ theme }) => theme.Font.Body.lineHeight};
-  font-weight: ${({ theme }) => theme.Font.Body.weight.regular};
-
-  &:disabled {
-    opacity: 0.45;
-    cursor: not-allowed;
+    > div > div {
+      flex-direction: column;
+    }
   }
 `;
 
@@ -96,16 +60,25 @@ function OpenWakeup() {
   return (
     <Wrapper>
       <Card>
-        <Title>기상송 선택</Title>
-        <Desc>원하는 생활관의 오늘 기상송을 선택해 열어보세요.</Desc>
-        <ActionRow>
-          <ActionButton disabled={isLoading} onClick={() => run("male")}>
+        <UIHeader title="기상송 선택" content="원하는 생활관의 오늘 기상송을 선택해 열어보세요." />
+        <UIButtonGroup>
+          <UIButton
+            size="Large"
+            leadingIcon="artist"
+            disabled={isLoading}
+            onClick={() => run("male")}
+          >
             학봉관 기상송
-          </ActionButton>
-          <ActionButton disabled={isLoading} onClick={() => run("female")}>
+          </UIButton>
+          <UIButton
+            size="Large"
+            leadingIcon="artist"
+            disabled={isLoading}
+            onClick={() => run("female")}
+          >
             우정학사 기상송
-          </ActionButton>
-        </ActionRow>
+          </UIButton>
+        </UIButtonGroup>
       </Card>
     </Wrapper>
   );

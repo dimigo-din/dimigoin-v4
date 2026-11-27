@@ -3,6 +3,7 @@
 import React from "react";
 import ReactDOM from "react-dom";
 import styled, { css, keyframes } from "styled-components";
+import { mobile } from "../styles/media.ts";
 
 const darken = keyframes`
   from { backdrop-filter: brightness(100%); }
@@ -46,12 +47,19 @@ const DialogPanel = styled.div<{ $isClosing: boolean }>`
   max-width: 960px;
   min-width: 520px;
   height: 100%;
-  background-color: ${({ theme }) => theme.Colors.Background.Standard.Tertiary};
-  border-radius: 16px 0 0 16px;
+  background-color: ${({ theme }) => theme.Colors.Background.Standard.Primary};
+  border-radius: ${({ theme }) => `${theme.Component.Radius[600]} 0 0 ${theme.Component.Radius[600]}`};
+  outline: none;
 
   display: flex;
   flex-direction: column;
-  gap: 0.75rem;
+  gap: ${({ theme }) => theme.Component.Spacing[300]};
+
+  ${mobile} {
+    width: 100vw;
+    min-width: 0;
+    border-radius: 0;
+  }
 
   ${({ $isClosing }) => css`
     animation: ${$isClosing ? slideOutRight : slideInRight} 0.3s ease forwards;
@@ -59,8 +67,9 @@ const DialogPanel = styled.div<{ $isClosing: boolean }>`
 
   -webkit-overflow-scrolling: touch;
 
-  padding: 20px 16px;
-  box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+  overflow-y: auto;
+  padding: ${({ theme }) => `${theme.Component.Spacing[500]} ${theme.Component.Spacing[550]}`};
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
 
   pointer-events: auto;
 `;

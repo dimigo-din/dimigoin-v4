@@ -1,4 +1,5 @@
 import styled, { css } from "styled-components";
+import { typo } from "../styles/mixins.ts";
 
 export const Wrapper = styled.div`
   display: flex;
@@ -14,13 +15,11 @@ export const Wrapper = styled.div`
 export const Section = styled.div<{ $width: string }>`
   display: flex;
   flex-direction: column;
-  gap: 24px;
+  gap: ${({ theme }) => theme.Component.Spacing[550]};
 
   width: ${({ $width }) => $width};
   min-width: 0;
   height: 100%;
-
-
   overflow-y: auto;
 
   @media (max-width: 900px) {
@@ -43,14 +42,14 @@ export const FitContainer = styled.div<{ color: "Primary" | "Secondary"; padding
   height: fit-content;
   width: 100%;
 
-  border-radius: 12px;
+  border-radius: ${({ theme }) => theme.Component.Radius[400]};
 
   ${({ color }) => fitContainerBackgroundColors[color]}
   padding: ${({ theme, padding }) => (padding ? padding : `${theme.Component.Spacing[300]} ${theme.Component.Spacing[550]}`)};
 
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: ${({ theme }) => theme.Component.Spacing[500]};
 `;
 
 export const FillContainer = styled.div<{ padding?: string }>`
@@ -59,24 +58,27 @@ export const FillContainer = styled.div<{ padding?: string }>`
 
   display: flex;
   flex-direction: column;
-  gap: 24px;
-  overflow: scroll;
+  gap: ${({ theme }) => theme.Component.Spacing[550]};
+  overflow: auto;
 
   padding: ${({ theme, padding }) => (padding ? padding : `${theme.Component.Spacing[550]} ${theme.Component.Spacing[550]}`)};
-  border-radius: 12px;
+  border-radius: ${({ theme }) => theme.Component.Radius[400]};
 
   background-color: ${({ theme }) => theme.Colors.Background.Standard.Secondary};
 `;
 
 const segmentColors = {
   Green: css`
-    background-color: ${({ theme }) => theme.Colors.Solid.Translucent.Green};
+    background-color: ${({ theme }) => theme.Colors.Core.Status.Translucent.Positive};
+    color: ${({ theme }) => theme.Colors.Core.Status.Positive};
   `,
   Yellow: css`
-    background-color: ${({ theme }) => theme.Colors.Solid.Translucent.Yellow};
+    background-color: ${({ theme }) => theme.Colors.Core.Status.Translucent.Warning};
+    color: ${({ theme }) => theme.Colors.Solid.Orange};
   `,
   Red: css`
-    background-color: ${({ theme }) => theme.Colors.Solid.Translucent.Red};
+    background-color: ${({ theme }) => theme.Colors.Core.Status.Translucent.Negative};
+    color: ${({ theme }) => theme.Colors.Core.Status.Negative};
   `,
 };
 
@@ -89,7 +91,7 @@ export const Segment = styled.div<{ color: "Green" | "Yellow" | "Red" }>`
   align-items: center;
 
   border-radius: ${({ theme }) => theme.Component.Radius[300]};
-  font-weight: 500;
+  ${typo("Callout", "regular")}
 
   ${({ color }) => segmentColors[color]}
 `;

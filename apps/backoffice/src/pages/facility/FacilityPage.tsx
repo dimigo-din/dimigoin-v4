@@ -1,24 +1,38 @@
 import { format } from "date-fns";
 import { useEffect, useState } from "react";
-import styled, { css } from "styled-components";
+import styled from "styled-components";
 import {
   changeFacilityReportStatus,
   deleteFacilityComment,
   deleteFacilityImg,
   deleteFacilityReport,
-  getFacilityImgObjectUrl,
-  getFacilityReport,
-  getFacilityReportList,
-  postFacilityComment,
   type FacilityReport,
   type FacilityReportListItem,
   type FacilityReportStatus,
   type FacilityReportType,
+  getFacilityImgObjectUrl,
+  getFacilityReport,
+  getFacilityReportList,
+  postFacilityComment,
 } from "../../api/facility.ts";
 import Loading from "../../components/Loading.tsx";
 import SelectionDialog from "../../components/SelectionDialog.tsx";
-import { UIButton, UIInputField, UISegmentedControl, UISelectField } from "../../components/ui";
+import {
+  type BadgeTone,
+  UIBadge,
+  UIButton,
+  UIDivider,
+  UIHeader,
+  UIIconButton,
+  UIInput,
+  UIItemList,
+  UISectionHeader,
+  UISegmentedControl,
+  UISelectField,
+} from "../../components/ui";
+import { EmptyState, Panel } from "../../layouts/PageLayout.tsx";
 import { useToast } from "../../providers/ToastProvider.tsx";
+import { typo } from "../../styles/mixins.ts";
 
 // ─── Layout ──────────────────────────────────────────────────────────────────
 
@@ -26,22 +40,21 @@ const Wrapper = styled.div`
   height: 100%;
   width: 100%;
   display: flex;
-  flex-direction: row;
   align-items: stretch;
-  gap: 24px;
-  padding: 24px;
+  gap: ${({ theme }) => theme.Component.Spacing[550]};
+  padding: ${({ theme }) => theme.Component.Spacing[550]};
   overflow-y: auto;
 
   @media (max-width: 1200px) {
-    gap: 16px;
-    padding: 16px;
+    gap: ${({ theme }) => theme.Component.Spacing[400]};
+    padding: ${({ theme }) => theme.Component.Spacing[400]};
   }
 
   @media (max-width: 900px) {
     height: auto;
     min-height: 100%;
     flex-direction: column;
-    padding: 12px;
+    padding: ${({ theme }) => theme.Component.Spacing[300]};
   }
 `;
 
@@ -51,10 +64,10 @@ const ReportListContainer = styled.div`
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  padding: 10px;
+  gap: ${({ theme }) => theme.Component.Spacing[200]};
+  padding: ${({ theme }) => theme.Component.Spacing[300]};
   background-color: ${({ theme }) => theme.Colors.Background.Standard.Secondary};
-  border-radius: 12px;
+  border-radius: ${({ theme }) => theme.Component.Radius[400]};
   overflow-y: auto;
 
   @media (max-width: 900px) {
@@ -69,7 +82,7 @@ const ControllerContainer = styled.div`
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: ${({ theme }) => theme.Component.Spacing[400]};
   overflow-y: auto;
 
   @media (max-width: 900px) {
@@ -78,176 +91,35 @@ const ControllerContainer = styled.div`
   }
 `;
 
-const FitContainer = styled.div`
-  height: fit-content;
-  width: 100%;
-  border-radius: 12px;
-  background-color: ${({ theme }) => theme.Colors.Background.Standard.Secondary};
-  padding: 16px;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-`;
+// ─── Report Row ──────────────────────────────────────────────────────────────
 
-const Text = styled.p`
-  color: ${({ theme }) => theme.Colors.Content.Standard.Primary};
-  margin-bottom: 2px;
-`;
-
-const NoReport = styled.div`
-  height: 100%;
-  width: 100%;
-  text-align: center;
-  align-content: center;
-  color: ${({ theme }) => theme.Colors.Content.Standard.Primary};
-  font-size: ${({ theme }) => theme.Font.Title.size};
-`;
-
-// ─── Report Card ─────────────────────────────────────────────────────────────
-
-const ReportCard = styled.div<{ $selected: boolean }>`
-  height: 6dvh;
-  width: 100%;
+const ReportRow = styled(UIItemList)<{ $selected: boolean }>`
   flex: 0 0 auto;
-  display: flex;
-  flex-direction: row;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  padding: 0 12px;
-  border-radius: 6px;
-  cursor: pointer;
-  background-color: ${({ theme }) => theme.Colors.Background.Standard.Tertiary};
-  color: ${({ theme }) => theme.Colors.Content.Standard.Primary};
-  border-left: 3px solid transparent;
-
-  ${({ $selected, theme }) =>
-    $selected &&
-    css`
-      border-left-color: ${theme.Colors.Core.Brand.Primary};
-      background-color: ${theme.Colors.Solid.Translucent.Blue};
-    `}
-`;
-
-const CardLeft = styled.div`
-  display: flex;
-  flex-direction: row;
-  align-items: center;
-  gap: 8px;
-  min-width: 0;
-  flex: 1;
-  overflow: hidden;
-`;
-
-const CardRight = styled.div`
-  display: flex;
-  flex-direction: row;
-  align-items: center;
-  gap: 8px;
-  flex-shrink: 0;
-`;
-
-const ReportSubject = styled.span`
-  font-size: ${({ theme }) => theme.Font.Body.size};
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  flex: 1;
-`;
-
-const ReportMeta = styled.span`
-  font-size: ${({ theme }) => theme.Font.Footnote.size};
-  color: ${({ theme }) => theme.Colors.Content.Standard.Secondary};
-  white-space: nowrap;
-`;
-
-// ─── Badges ──────────────────────────────────────────────────────────────────
-
-const TypeBadge = styled.span<{ $type: FacilityReportType }>`
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  padding: 2px 8px;
-  border-radius: 100px;
-  font-size: ${({ theme }) => theme.Font.Caption.size};
-  font-weight: 500;
-  flex-shrink: 0;
-  white-space: nowrap;
-
-  ${({ $type, theme }) =>
-    $type === "suggest"
-      ? css`
-          background-color: ${theme.Colors.Solid.Translucent.Green};
-          border: 1px solid ${theme.Colors.Solid.Green};
-          color: ${theme.Colors.Solid.Green};
-        `
-      : $type === "broken"
-        ? css`
-            background-color: ${theme.Colors.Solid.Translucent.Yellow};
-            border: 1px solid ${theme.Colors.Solid.Yellow};
-            color: ${theme.Colors.Solid.Yellow};
-          `
-        : css`
-            background-color: ${theme.Colors.Solid.Translucent.Red};
-            border: 1px solid ${theme.Colors.Solid.Red};
-            color: ${theme.Colors.Solid.Red};
-          `}
-`;
-
-const StatusBadge = styled.span<{ $status: string }>`
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  padding: 2px 8px;
-  border-radius: 100px;
-  font-size: ${({ theme }) => theme.Font.Caption.size};
-  font-weight: 500;
-  flex-shrink: 0;
-  white-space: nowrap;
-
-  ${({ $status, theme }) => {
-    const s = $status.toLowerCase();
-    if (s === "done")
-      return css`
-        background-color: ${theme.Colors.Solid.Translucent.Green};
-        border: 1px solid ${theme.Colors.Solid.Green};
-        color: ${theme.Colors.Solid.Green};
-      `;
-    if (s === "under_review" || s === "working")
-      return css`
-        background-color: ${theme.Colors.Solid.Translucent.Blue};
-        border: 1px solid ${theme.Colors.Solid.Blue};
-        color: ${theme.Colors.Solid.Blue};
-      `;
-    if (s === "failed")
-      return css`
-        background-color: ${theme.Colors.Solid.Translucent.Red};
-        border: 1px solid ${theme.Colors.Solid.Red};
-        color: ${theme.Colors.Solid.Red};
-      `;
-    return css`
-      background-color: ${theme.Colors.Background.Standard.Tertiary};
-      border: 1px solid ${theme.Colors.Line.Outline};
-      color: ${theme.Colors.Content.Standard.Secondary};
-    `;
-  }}
+  background-color: ${({ theme, $selected }) =>
+    $selected ? theme.Colors.Core.Brand.Tertiary : theme.Colors.Components.Fill.Standard.Primary};
+  box-shadow: inset 0 0 0 ${({ $selected }) => ($selected ? "2px" : "1px")}
+    ${({ theme, $selected }) => ($selected ? theme.Colors.Core.Brand.Primary : theme.Colors.Line.Outline)};
 `;
 
 // ─── Pagination ───────────────────────────────────────────────────────────────
 
 const PageNav = styled.div`
   display: flex;
-  flex-direction: row;
   align-items: center;
-  gap: 8px;
-  height: 5dvh;
+  gap: ${({ theme }) => theme.Component.Spacing[200]};
+
+  > button {
+    flex: 1 1 0;
+  }
 `;
 
 const PageNum = styled.span`
-  flex: 1;
+  flex: 0 0 auto;
+  padding: 0 ${({ theme }) => theme.Component.Spacing[200]};
+  white-space: nowrap;
   text-align: center;
-  font-size: ${({ theme }) => theme.Font.Body.size};
   color: ${({ theme }) => theme.Colors.Content.Standard.Primary};
+  ${typo("Callout", "strong")}
 `;
 
 // ─── Dialog ───────────────────────────────────────────────────────────────────
@@ -255,74 +127,48 @@ const PageNum = styled.span`
 const DialogContent = styled.div`
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: ${({ theme }) => theme.Component.Spacing[500]};
   height: 100%;
-  overflow-y: auto;
 `;
 
-const DialogHeader = styled.div`
+const DialogTop = styled.div`
   display: flex;
-  flex-direction: column;
-  gap: 6px;
-  flex-shrink: 0;
+  align-items: center;
+  justify-content: space-between;
+  gap: ${({ theme }) => theme.Component.Spacing[300]};
 `;
 
 const BadgeRow = styled.div`
   display: flex;
-  flex-direction: row;
-  gap: 8px;
+  gap: ${({ theme }) => theme.Component.Spacing[200]};
   align-items: center;
 `;
 
-const DialogSubject = styled.h2`
-  font-size: ${({ theme }) => theme.Font.Title.size};
-  font-weight: ${({ theme }) => theme.Font.Title.weight};
-  color: ${({ theme }) => theme.Colors.Content.Standard.Primary};
-  margin: 0;
-  word-break: break-word;
-`;
-
-const DialogMeta = styled.span`
-  font-size: ${({ theme }) => theme.Font.Footnote.size};
-  color: ${({ theme }) => theme.Colors.Content.Standard.Secondary};
-`;
-
-const Divider = styled.hr`
-  border: none;
-  border-top: 1px solid ${({ theme }) => theme.Colors.Line.Divider};
-  margin: 0;
-  flex-shrink: 0;
-`;
-
-const DialogSection = styled.div`
+const DialogSection = styled.section`
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: ${({ theme }) => theme.Component.Spacing[200]};
   flex-shrink: 0;
-`;
-
-const SectionLabel = styled.p`
-  font-size: ${({ theme }) => theme.Font.Footnote.size};
-  color: ${({ theme }) => theme.Colors.Content.Standard.Secondary};
-  margin: 0;
 `;
 
 const BodyText = styled.p`
-  font-size: ${({ theme }) => theme.Font.Body.size};
+  margin: 0;
+  padding: ${({ theme }) => theme.Component.Spacing[400]};
+  border-radius: ${({ theme }) => theme.Component.Radius[400]};
+  background-color: ${({ theme }) => theme.Colors.Background.Standard.Secondary};
   color: ${({ theme }) => theme.Colors.Content.Standard.Primary};
   white-space: pre-wrap;
   word-break: break-word;
-  margin: 0;
+  ${typo("Paragraph_Large", "weak")}
 `;
 
 // ─── Images ───────────────────────────────────────────────────────────────────
 
 const ImageRow = styled.div`
   display: flex;
-  flex-direction: row;
-  gap: 8px;
+  gap: ${({ theme }) => theme.Component.Spacing[200]};
   overflow-x: auto;
-  padding-bottom: 4px;
+  padding-bottom: ${({ theme }) => theme.Component.Spacing[100]};
 `;
 
 const ImageWrapper = styled.div`
@@ -330,9 +176,10 @@ const ImageWrapper = styled.div`
   flex-shrink: 0;
   width: 96px;
   height: 96px;
-  border-radius: 8px;
+  border-radius: ${({ theme }) => theme.Component.Radius[300]};
   overflow: hidden;
-  background-color: ${({ theme }) => theme.Colors.Background.Standard.Primary};
+  background-color: ${({ theme }) => theme.Colors.Components.Fill.Standard.Secondary};
+  box-shadow: inset 0 0 0 1px ${({ theme }) => theme.Colors.Line.Outline};
 
   > img {
     width: 100%;
@@ -347,26 +194,14 @@ const ImagePlaceholder = styled.div`
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: ${({ theme }) => theme.Font.Caption.size};
-  color: ${({ theme }) => theme.Colors.Content.Standard.Secondary};
+  color: ${({ theme }) => theme.Colors.Content.Standard.Tertiary};
+  ${typo("Caption", "regular")}
 `;
 
-const ImageDeleteBtn = styled.button`
+const ImageDeleteBtn = styled(UIIconButton)`
   position: absolute;
   top: 4px;
   right: 4px;
-  width: 20px;
-  height: 20px;
-  border-radius: 50%;
-  background-color: ${({ theme }) => theme.Colors.Solid.Translucent.Red};
-  border: 1px solid ${({ theme }) => theme.Colors.Solid.Red};
-  color: ${({ theme }) => theme.Colors.Solid.Red};
-  font-size: 12px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  line-height: 1;
 `;
 
 // ─── Comments ─────────────────────────────────────────────────────────────────
@@ -374,68 +209,20 @@ const ImageDeleteBtn = styled.button`
 const CommentList = styled.div`
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  max-height: 20dvh;
+  gap: ${({ theme }) => theme.Component.Spacing[100]};
+  max-height: 24dvh;
   overflow-y: auto;
 `;
 
-const NoComment = styled.p`
-  font-size: ${({ theme }) => theme.Font.Body.size};
-  color: ${({ theme }) => theme.Colors.Content.Standard.Secondary};
-  text-align: center;
-  padding: 8px 0;
-  margin: 0;
-`;
-
-const CommentItem = styled.div`
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  padding: 8px 12px;
-  border-radius: 8px;
+const Comment = styled(UIItemList)`
+  padding: ${({ theme }) => `${theme.Component.Spacing[300]} ${theme.Component.Spacing[400]}`};
   background-color: ${({ theme }) => theme.Colors.Background.Standard.Secondary};
-`;
-
-const CommentHeader = styled.div`
-  display: flex;
-  flex-direction: row;
-  align-items: center;
-  gap: 8px;
-`;
-
-const CommentAuthor = styled.span`
-  font-size: ${({ theme }) => theme.Font.Footnote.size};
-  font-weight: 600;
-  color: ${({ theme }) => theme.Colors.Content.Standard.Primary};
-`;
-
-const CommentDate = styled.span`
-  font-size: ${({ theme }) => theme.Font.Caption.size};
-  color: ${({ theme }) => theme.Colors.Content.Standard.Secondary};
-  flex: 1;
-`;
-
-const CommentDeleteBtn = styled.button`
-  font-size: ${({ theme }) => theme.Font.Caption.size};
-  color: ${({ theme }) => theme.Colors.Solid.Red};
-  background: none;
-  border: none;
-  cursor: pointer;
-  padding: 0;
-`;
-
-const CommentText = styled.p`
-  font-size: ${({ theme }) => theme.Font.Body.size};
-  color: ${({ theme }) => theme.Colors.Content.Standard.Primary};
-  margin: 0;
-  word-break: break-word;
 `;
 
 const CommentInputRow = styled.div`
   display: flex;
-  flex-direction: column;
-  gap: 8px;
-  flex-shrink: 0;
+  gap: ${({ theme }) => theme.Component.Spacing[200]};
+  align-items: center;
 `;
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
@@ -443,6 +230,27 @@ const CommentInputRow = styled.div`
 function typeLabel(t: FacilityReportType): string {
   return { suggest: "제안", broken: "파손", danger: "위험" }[t] ?? t;
 }
+
+function typeTone(t: FacilityReportType): BadgeTone {
+  return t === "suggest" ? "Positive" : t === "broken" ? "Warning" : "Negative";
+}
+
+function statusTone(status: string): BadgeTone {
+  const s = status.toLowerCase();
+  if (s === "done") return "Positive";
+  if (s === "under_review" || s === "working") return "Solid";
+  if (s === "failed") return "Negative";
+  return "Grayscale";
+}
+
+const STATUS_OPTIONS = [
+  { label: "대기", value: "waiting" },
+  { label: "검토중", value: "under_review" },
+  { label: "처리중", value: "working" },
+  { label: "완료", value: "done" },
+  { label: "무시됨", value: "ignored" },
+  { label: "수리실패", value: "failed" },
+];
 
 function statusLabel(s: string): string {
   return (
@@ -486,7 +294,7 @@ function FacilityPage() {
         err.response?.data?.error
           ? typeof err.response.data.error === "string"
             ? err.response.data.error
-            : err.response.data.error.message ?? "목록을 불러올 수 없습니다."
+            : (err.response.data.error.message ?? "목록을 불러올 수 없습니다.")
           : "목록을 불러올 수 없습니다.",
         "danger",
       );
@@ -514,7 +322,7 @@ function FacilityPage() {
         err.response?.data?.error
           ? typeof err.response.data.error === "string"
             ? err.response.data.error
-            : err.response.data.error.message ?? "제보를 불러올 수 없습니다."
+            : (err.response.data.error.message ?? "제보를 불러올 수 없습니다.")
           : "제보를 불러올 수 없습니다.",
         "danger",
       );
@@ -534,7 +342,9 @@ function FacilityPage() {
     try {
       await changeFacilityReportStatus(selectedReport.id, status as FacilityReportStatus);
       setSelectedReport((p) => (p ? { ...p, status } : null));
-      setReports((prev) => prev?.map((r) => (r.id === selectedReport.id ? { ...r, status } : r)) ?? null);
+      setReports(
+        (prev) => prev?.map((r) => (r.id === selectedReport.id ? { ...r, status } : r)) ?? null,
+      );
       showToast("상태가 변경되었습니다.", "info");
     } catch (e: unknown) {
       const err = e as { response?: { data?: { error?: { message?: string } | string } } };
@@ -542,7 +352,7 @@ function FacilityPage() {
         err.response?.data?.error
           ? typeof err.response.data.error === "string"
             ? err.response.data.error
-            : err.response.data.error.message ?? "상태 변경에 실패했습니다."
+            : (err.response.data.error.message ?? "상태 변경에 실패했습니다.")
           : "상태 변경에 실패했습니다.",
         "danger",
       );
@@ -562,7 +372,7 @@ function FacilityPage() {
         err.response?.data?.error
           ? typeof err.response.data.error === "string"
             ? err.response.data.error
-            : err.response.data.error.message ?? "댓글 작성에 실패했습니다."
+            : (err.response.data.error.message ?? "댓글 작성에 실패했습니다.")
           : "댓글 작성에 실패했습니다.",
         "danger",
       );
@@ -575,14 +385,16 @@ function FacilityPage() {
     if (!confirm("댓글을 삭제하시겠습니까?")) return;
     try {
       await deleteFacilityComment(id);
-      setSelectedReport((p) => (p ? { ...p, comment: p.comment.filter((c) => c.id !== id) } : null));
+      setSelectedReport((p) =>
+        p ? { ...p, comment: p.comment.filter((c) => c.id !== id) } : null,
+      );
     } catch (e: unknown) {
       const err = e as { response?: { data?: { error?: { message?: string } | string } } };
       showToast(
         err.response?.data?.error
           ? typeof err.response.data.error === "string"
             ? err.response.data.error
-            : err.response.data.error.message ?? "댓글 삭제에 실패했습니다."
+            : (err.response.data.error.message ?? "댓글 삭제에 실패했습니다.")
           : "댓글 삭제에 실패했습니다.",
         "danger",
       );
@@ -602,7 +414,7 @@ function FacilityPage() {
         err.response?.data?.error
           ? typeof err.response.data.error === "string"
             ? err.response.data.error
-            : err.response.data.error.message ?? "이미지 삭제에 실패했습니다."
+            : (err.response.data.error.message ?? "이미지 삭제에 실패했습니다.")
           : "이미지 삭제에 실패했습니다.",
         "danger",
       );
@@ -623,7 +435,7 @@ function FacilityPage() {
         err.response?.data?.error
           ? typeof err.response.data.error === "string"
             ? err.response.data.error
-            : err.response.data.error.message ?? "제보 삭제에 실패했습니다."
+            : (err.response.data.error.message ?? "제보 삭제에 실패했습니다.")
           : "제보 삭제에 실패했습니다.",
         "danger",
       );
@@ -643,15 +455,31 @@ function FacilityPage() {
   return (
     <Wrapper>
       <ReportListContainer>
+        <UISectionHeader
+          size="Small"
+          leftIcon="apartment"
+          title="시설 제보"
+          value={reports ? `${filtered.length}건` : undefined}
+        />
         {reports === null ? (
-          Loading()
+          <Loading />
         ) : filtered.length === 0 ? (
-          <NoReport>접수된 제보가 없습니다.</NoReport>
+          <EmptyState>접수된 제보가 없습니다.</EmptyState>
         ) : (
           filtered.map((report) => (
-            <ReportCard
+            <ReportRow
               key={report.id}
               $selected={selectedReport?.id === report.id}
+              leading={
+                <UIBadge tone={typeTone(report.report_type)}>
+                  {typeLabel(report.report_type)}
+                </UIBadge>
+              }
+              title={report.subject}
+              subTitle={`${report.user.name} · ${format(new Date(report.created_at), "yyyy-MM-dd")}`}
+              trailing={
+                <UIBadge tone={statusTone(report.status)}>{statusLabel(report.status)}</UIBadge>
+              }
               onClick={() => {
                 if (selectedReport?.id === report.id) {
                   handleClose();
@@ -659,26 +487,16 @@ function FacilityPage() {
                   openReport(report.id);
                 }
               }}
-            >
-              <CardLeft>
-                <TypeBadge $type={report.report_type}>{typeLabel(report.report_type)}</TypeBadge>
-                <ReportSubject>{report.subject}</ReportSubject>
-              </CardLeft>
-              <CardRight>
-                <ReportMeta>
-                  {report.user.name} · {format(new Date(report.created_at), "yyyy-MM-dd")}
-                </ReportMeta>
-                <StatusBadge $status={report.status}>{statusLabel(report.status)}</StatusBadge>
-              </CardRight>
-            </ReportCard>
+            />
           ))
         )}
       </ReportListContainer>
 
       <ControllerContainer>
-        <FitContainer>
-          <Text>제보 필터</Text>
+        <Panel>
+          <UISectionHeader size="Small" leftIcon="filter" title="제보 필터" />
           <UISegmentedControl
+            aria-label="제보 종류"
             items={[
               { label: "모두", value: "all" },
               { label: "제안", value: "suggest" },
@@ -689,39 +507,36 @@ function FacilityPage() {
             onChange={(v) => setFilterType(v as FacilityReportType | "all")}
           />
           <UISelectField
+            aria-label="처리 상태"
             value={filterStatus}
             onChange={(e) => setFilterStatus(e.target.value)}
-            options={[
-              { label: "모든 상태", value: "all" },
-              { label: "대기", value: "waiting" },
-              { label: "검토중", value: "under_review" },
-              { label: "처리중", value: "working" },
-              { label: "완료", value: "done" },
-              { label: "무시됨", value: "ignored" },
-              { label: "수리실패", value: "failed" },
-            ]}
+            options={[{ label: "모든 상태", value: "all" }, ...STATUS_OPTIONS]}
           />
-        </FitContainer>
-        <FitContainer>
-          <Text>페이지 이동</Text>
+        </Panel>
+        <Panel>
+          <UISectionHeader size="Small" leftIcon="article" title="페이지 이동" />
           <PageNav>
             <UIButton
               disabled={page === 1}
-              variant={{ size: "Medium", theme: "Grayscale", stretchWidth: true }}
+              tone="Grayscale"
+              variant="Secondary"
+              leadingIcon="arrow_back_ios"
               onClick={() => loadPage(page - 1)}
             >
               이전
             </UIButton>
-            <PageNum>{page} 페이지</PageNum>
+            <PageNum aria-live="polite">{page} 페이지</PageNum>
             <UIButton
               disabled={!hasMore}
-              variant={{ size: "Medium", theme: "Grayscale", stretchWidth: true }}
+              tone="Grayscale"
+              variant="Secondary"
+              trailingIcon="arrow_forward_ios"
               onClick={() => loadPage(page + 1)}
             >
               다음
             </UIButton>
           </PageNav>
-        </FitContainer>
+        </Panel>
       </ControllerContainer>
 
       <SelectionDialog
@@ -731,104 +546,113 @@ function FacilityPage() {
       >
         {selectedReport && (
           <DialogContent>
-            <DialogHeader>
+            <DialogTop>
               <BadgeRow>
-                <TypeBadge $type={selectedReport.report_type}>
+                <UIBadge tone={typeTone(selectedReport.report_type)}>
                   {typeLabel(selectedReport.report_type)}
-                </TypeBadge>
-                <StatusBadge $status={selectedReport.status}>
+                </UIBadge>
+                <UIBadge tone={statusTone(selectedReport.status)}>
                   {statusLabel(selectedReport.status)}
-                </StatusBadge>
+                </UIBadge>
               </BadgeRow>
-              <DialogSubject>{selectedReport.subject}</DialogSubject>
-              <DialogMeta>
-                {selectedReport.user.name} ·{" "}
-                {format(new Date(selectedReport.created_at), "yyyy-MM-dd")}
-              </DialogMeta>
-            </DialogHeader>
+              <UIIconButton icon="close" tone="Badged" aria-label="닫기" onClick={handleClose} />
+            </DialogTop>
+            <UIHeader
+              title={selectedReport.subject}
+              titleAs="h2"
+              subTitle={`${selectedReport.user.name} · ${format(new Date(selectedReport.created_at), "yyyy-MM-dd")}`}
+            />
 
-            <Divider />
+            <UIDivider />
 
             <DialogSection>
-              <SectionLabel>상태 변경</SectionLabel>
+              <UISectionHeader size="Small" title="상태 변경" titleAs="h3" />
               <UISelectField
+                aria-label="상태 변경"
                 value={selectedReport.status.toLowerCase()}
                 onChange={(e) => handleStatusChange(e.target.value)}
-                options={[
-                  { label: "대기", value: "waiting" },
-                  { label: "검토중", value: "under_review" },
-                  { label: "처리중", value: "working" },
-                  { label: "완료", value: "done" },
-                  { label: "무시됨", value: "ignored" },
-                  { label: "수리실패", value: "failed" },
-                ]}
+                options={STATUS_OPTIONS}
               />
             </DialogSection>
 
-            <Divider />
-
             <DialogSection>
-              <SectionLabel>본문</SectionLabel>
+              <UISectionHeader size="Small" title="본문" titleAs="h3" />
               <BodyText>{selectedReport.body}</BodyText>
             </DialogSection>
 
             {selectedReport.file.length > 0 && (
-              <>
-                <Divider />
-                <DialogSection>
-                  <SectionLabel>첨부 이미지 ({selectedReport.file.length}장)</SectionLabel>
-                  <ImageRow>
-                    {selectedReport.file.map((img) => {
-                      const url = imgUrls.find((u) => u.id === img.id)?.url;
-                      return (
-                        <ImageWrapper key={img.id}>
-                          {url ? (
-                            <img src={url} alt={img.name} />
-                          ) : (
-                            <ImagePlaceholder>로딩중...</ImagePlaceholder>
-                          )}
-                          <ImageDeleteBtn onClick={() => handleDeleteImg(img.id)}>×</ImageDeleteBtn>
-                        </ImageWrapper>
-                      );
-                    })}
-                  </ImageRow>
-                </DialogSection>
-              </>
+              <DialogSection>
+                <UISectionHeader
+                  size="Small"
+                  title="첨부 이미지"
+                  value={`${selectedReport.file.length}장`}
+                  titleAs="h3"
+                />
+                <ImageRow>
+                  {selectedReport.file.map((img) => {
+                    const url = imgUrls.find((u) => u.id === img.id)?.url;
+                    return (
+                      <ImageWrapper key={img.id}>
+                        {url ? (
+                          <img src={url} alt={img.name} />
+                        ) : (
+                          <ImagePlaceholder>로딩중...</ImagePlaceholder>
+                        )}
+                        <ImageDeleteBtn
+                          icon="close"
+                          size="Medium"
+                          tone="Outline"
+                          aria-label={`${img.name} 삭제`}
+                          onClick={() => handleDeleteImg(img.id)}
+                        />
+                      </ImageWrapper>
+                    );
+                  })}
+                </ImageRow>
+              </DialogSection>
             )}
 
-            <Divider />
-
             <DialogSection>
-              <SectionLabel>댓글 ({selectedReport.comment.length}건)</SectionLabel>
+              <UISectionHeader
+                size="Small"
+                title="댓글"
+                value={`${selectedReport.comment.length}건`}
+                titleAs="h3"
+              />
               <CommentList>
                 {selectedReport.comment.length === 0 ? (
-                  <NoComment>댓글이 없습니다.</NoComment>
+                  <EmptyState style={{ minHeight: 64 }}>댓글이 없습니다.</EmptyState>
                 ) : (
                   selectedReport.comment.map((c) => (
-                    <CommentItem key={c.id}>
-                      <CommentHeader>
-                        <CommentAuthor>선생님</CommentAuthor>
-                        <CommentDate>
-                          {format(new Date(c.created_at), "yyyy-MM-dd HH:mm")}
-                        </CommentDate>
-                        <CommentDeleteBtn onClick={() => handleDeleteComment(c.id)}>
+                    <Comment
+                      key={c.id}
+                      subTitle={`선생님 · ${format(new Date(c.created_at), "yyyy-MM-dd HH:mm")}`}
+                      title={c.text}
+                      trailing={
+                        <UIButton
+                          size="Small"
+                          tone="Negative"
+                          variant="Secondary"
+                          onClick={() => handleDeleteComment(c.id)}
+                        >
                           삭제
-                        </CommentDeleteBtn>
-                      </CommentHeader>
-                      <CommentText>{c.text}</CommentText>
-                    </CommentItem>
+                        </UIButton>
+                      }
+                    />
                   ))
                 )}
               </CommentList>
               <CommentInputRow>
-                <UIInputField
+                <UIInput
+                  aria-label="댓글"
                   placeholder="댓글을 입력하세요..."
                   value={newComment}
                   onChange={(e) => setNewComment(e.target.value)}
+                  onClear={() => setNewComment("")}
                 />
                 <UIButton
                   disabled={!newComment.trim() || commentLoading}
-                  variant={{ size: "Medium", theme: "Accent", stretchWidth: true }}
+                  leadingIcon="add"
                   onClick={handlePostComment}
                 >
                   댓글 작성
@@ -836,10 +660,13 @@ function FacilityPage() {
               </CommentInputRow>
             </DialogSection>
 
-            <Divider />
+            <UIDivider />
 
             <UIButton
-              variant={{ size: "Medium", theme: "Negative", stretchWidth: true }}
+              tone="Negative"
+              variant="Secondary"
+              leadingIcon="delete"
+              fullWidth
               onClick={handleDeleteReport}
             >
               제보 삭제

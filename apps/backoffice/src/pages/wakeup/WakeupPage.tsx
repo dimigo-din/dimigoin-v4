@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { Fragment, useCallback, useEffect, useState } from "react";
 import styled from "styled-components";
 import {
   deleteWakeupSong,
@@ -6,61 +6,31 @@ import {
   selectWakeupSong,
   type WakeupApply,
 } from "../../api/wakeup.ts";
-import { UIButton } from "../../components/ui";
+import { UIButton, UIItemList, UISectionHeader } from "../../components/ui";
+import { EmptyState, PageContainer } from "../../layouts/PageLayout.tsx";
 import { useToast } from "../../providers/ToastProvider.tsx";
-
-const Wrapper = styled.div`
-  height: 100%;
-  width: 100%;
-  display: flex;
-  flex-direction: column;
-  padding: 24px;
-  gap: 16px;
-
-  @media (max-width: 900px) {
-    padding: 12px;
-  }
-`;
 
 const ContentWrapper = styled.div`
   flex: 1;
+  min-height: 0;
   width: 100%;
 
   display: flex;
-  flex-direction: row;
-  justify-content: space-between;
-
-  gap: 12px;
+  gap: ${({ theme }) => theme.Component.Spacing[400]};
 
   @media (max-width: 900px) {
     flex-direction: column;
-    min-height: 0;
   }
 `;
 
-const Section = styled.div`
+const Section = styled.section`
   flex: 1;
   min-height: 0;
+  min-width: 0;
 
   display: flex;
   flex-direction: column;
-  gap: 8px;
-`;
-
-const SectionTitle = styled.div`
-  min-height: 32px;
-
-  font-size: ${({ theme }) => theme.Font.Title.size};
-  color: ${({ theme }) => theme.Colors.Content.Standard.Primary};
-  text-align: center;
-  align-content: center;
-
-  @media (max-width: 900px) {
-    min-height: 0;
-    font-size: ${({ theme }) => theme.Font.Headline.size};
-    text-align: left;
-    padding-left: 4px;
-  }
+  gap: ${({ theme }) => theme.Component.Spacing[300]};
 `;
 
 const WakeupList = styled.div`
@@ -69,156 +39,55 @@ const WakeupList = styled.div`
 
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: ${({ theme }) => theme.Component.Spacing[200]};
 
+  padding: ${({ theme }) => `0 ${theme.Component.Spacing[300]} ${theme.Component.Spacing[300]}`};
+  border-radius: ${({ theme }) => theme.Component.Radius[400]};
   background-color: ${({ theme }) => theme.Colors.Background.Standard.Secondary};
-  border-radius: 12px;
   overflow-y: auto;
-
-  padding: 10px;
 `;
 
-const GradeSection = styled.div`
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-`;
-
-const GradeTitle = styled.div`
+const GradeHeader = styled(UISectionHeader)`
   position: sticky;
-  top: -10px;
+  top: 0;
   z-index: 1;
-
-  padding: 8px 4px 6px;
-
+  padding: ${({ theme }) => `${theme.Component.Spacing[300]} ${theme.Component.Spacing[100]} ${theme.Component.Spacing[100]}`};
   background-color: ${({ theme }) => theme.Colors.Background.Standard.Secondary};
-  color: ${({ theme }) => theme.Colors.Content.Standard.Secondary};
-  font-size: ${({ theme }) => theme.Font.Body.size};
-  font-weight: 700;
 `;
 
-const EmptyGrade = styled.div`
-  padding: 16px 8px;
-
-  color: ${({ theme }) => theme.Colors.Content.Standard.Tertiary};
-  font-size: ${({ theme }) => theme.Font.Body.size};
-  text-align: center;
-`;
-
-const WakeupItem = styled.div`
-  flex: 0 0 auto;
-
-  min-height: 110px;
-  width: 100%;
-
-  background-color: ${({ theme }) => theme.Colors.Background.Standard.Primary};
-  border-radius: 8px;
-
-  display: flex;
-  flex-direction: row;
-  justify-content: space-between;
-
-  color: ${({ theme }) => theme.Colors.Content.Standard.Primary};
-
-  overflow: hidden;
+const Item = styled(UIItemList)`
+  background-color: ${({ theme }) => theme.Colors.Components.Fill.Standard.Primary};
 
   @media (max-width: 900px) {
-    min-height: 0;
-    flex-direction: column;
-  }
-
-  > .left {
-    height: 100%;
-    width: 85%;
-
-    display: flex;
-    flex-direction: row;
-    align-items: start;
-
-    gap: 0.5dvw;
-    padding: 1dvh 2dvh;
-
-    img {
-      height: 84px;
-      width: 126px;
-      object-fit: cover;
-
-      cursor: pointer;
-    }
-
-    .info {
-      flex: 1;
-      min-width: 0;
-
-      .title {
-        font-size: ${({ theme }) => theme.Font.Headline.size};
-        word-break: break-word;
-      }
-      .votes {
-        color: ${({ theme }) => theme.Colors.Content.Standard.Secondary};
-      }
-    }
-
-    @media (max-width: 900px) {
-      width: 100%;
-      padding: 12px;
-      align-items: center;
-      gap: 8px;
-
-      img {
-        width: 96px;
-        height: 72px;
-      }
-
-      .info {
-        .title {
-          font-size: ${({ theme }) => theme.Font.Body.size};
-          line-height: 1.25;
-        }
-
-        .votes {
-          font-size: ${({ theme }) => theme.Font.Caption.size};
-          line-height: 1.25;
-        }
-      }
-    }
-  }
-
-  > .right {
-    width: 22%;
-    min-width: 168px;
-    padding: 8px;
-
-    display: flex;
-    flex-direction: row;
-    align-items: stretch;
-    gap: 8px;
-
-    @media (max-width: 900px) {
-      width: 100%;
-      min-width: 0;
-      padding: 0 12px 12px;
-    }
+    flex-wrap: wrap;
   }
 `;
 
 const ThumbnailButton = styled.button`
   flex: 0 0 auto;
   padding: 0;
-
-  background: transparent;
   border: 0;
-
+  background: transparent;
   cursor: pointer;
+  border-radius: ${({ theme }) => theme.Component.Radius[300]};
+  overflow: hidden;
 
   img {
     display: block;
+    width: 112px;
+    height: 72px;
+    object-fit: cover;
+
+    @media (max-width: 900px) {
+      width: 96px;
+      height: 64px;
+    }
   }
 `;
 
-const ActionButton = styled(UIButton)`
-  min-width: 0;
-  width: 100%;
+const Actions = styled.div`
+  display: flex;
+  gap: ${({ theme }) => theme.Component.Spacing[200]};
 `;
 
 const GRADES = [1, 2, 3] as const;
@@ -232,9 +101,13 @@ type WakeupApplyItemProps = {
 };
 
 function WakeupApplyItem({ apply, onDelete, onSelect }: WakeupApplyItemProps) {
+  const up = apply.wakeupSongVote.filter((v) => v.upvote).length;
+  const down = apply.wakeupSongVote.filter((v) => !v.upvote).length;
   return (
-    <WakeupItem>
-      <div className="left">
+    <Item
+      title={`${apply.video_title.substring(0, 20)}${apply.video_title.length > 20 ? "..." : ""}`}
+      content={`좋아요 ${up}개 · 싫어요 ${down}개`}
+      leading={
         <ThumbnailButton
           type="button"
           aria-label={`${apply.video_title} 열기`}
@@ -244,37 +117,23 @@ function WakeupApplyItem({ apply, onDelete, onSelect }: WakeupApplyItemProps) {
         >
           <img src={apply.video_thumbnail} alt={apply.video_title} />
         </ThumbnailButton>
-        <div className="info">
-          <div className="title">
-            {apply.video_title.substring(0, 20)}
-            {apply.video_title.length > 20 ? "..." : ""}
-          </div>
-          <div className="votes">
-            좋아요 {apply.wakeupSongVote.filter((v) => v.upvote).length}개 · 싫어요{" "}
-            {apply.wakeupSongVote.filter((v) => !v.upvote).length}개
-          </div>
-        </div>
-      </div>
-      <div className="right">
-        <ActionButton
-          variant={{
-            size: "Small",
-            theme: "Negative",
-            style: "Primary",
-            stretchWidth: true,
-          }}
-          onClick={() => onDelete(apply.id)}
-        >
-          삭제
-        </ActionButton>
-        <ActionButton
-          variant={{ size: "Small", theme: "Accent", stretchWidth: true }}
-          onClick={() => onSelect(apply.id)}
-        >
-          확정
-        </ActionButton>
-      </div>
-    </WakeupItem>
+      }
+      trailing={
+        <Actions>
+          <UIButton
+            size="Small"
+            tone="Negative"
+            variant="Secondary"
+            onClick={() => onDelete(apply.id)}
+          >
+            삭제
+          </UIButton>
+          <UIButton size="Small" leadingIcon="check" onClick={() => onSelect(apply.id)}>
+            확정
+          </UIButton>
+        </Actions>
+      }
+    />
   );
 }
 
@@ -295,7 +154,12 @@ function WakeupGenderSection({
 }: WakeupGenderSectionProps) {
   return (
     <Section>
-      <SectionTitle>{title}</SectionTitle>
+      <UISectionHeader
+        size="Medium"
+        leftIcon="artist"
+        title={title}
+        value={`${applies?.filter((a) => a.gender === gender).length ?? 0}건`}
+      />
       <WakeupList>
         {GRADES.map((grade) => {
           const gradeApplies = applies?.filter(
@@ -303,8 +167,8 @@ function WakeupGenderSection({
           );
 
           return (
-            <GradeSection key={grade}>
-              <GradeTitle>{grade}학년</GradeTitle>
+            <Fragment key={grade}>
+              <GradeHeader size="Small" title={`${grade}학년`} titleAs="h3" />
               {gradeApplies && gradeApplies.length > 0 ? (
                 gradeApplies.map((apply) => (
                   <WakeupApplyItem
@@ -315,9 +179,9 @@ function WakeupGenderSection({
                   />
                 ))
               ) : (
-                <EmptyGrade>신청 내역이 없습니다.</EmptyGrade>
+                <EmptyState style={{ minHeight: 64 }}>신청 내역이 없습니다.</EmptyState>
               )}
-            </GradeSection>
+            </Fragment>
           );
         })}
       </WakeupList>
@@ -379,7 +243,7 @@ function WakeupPage() {
   }, [updateScreen]);
 
   return (
-    <Wrapper>
+    <PageContainer>
       <ContentWrapper>
         <WakeupGenderSection
           applies={applies}
@@ -396,7 +260,7 @@ function WakeupPage() {
           onSelect={selectSong}
         />
       </ContentWrapper>
-    </Wrapper>
+    </PageContainer>
   );
 }
 

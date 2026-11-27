@@ -1,5 +1,6 @@
 import styled from "styled-components";
 import Logo from "../assets/icons/dimigoin.svg?react";
+import { typo } from "../styles/mixins.ts";
 
 const Wrapper = styled.div`
   height: 100%;
@@ -14,17 +15,11 @@ const Wrapper = styled.div`
 
 const Title = styled.div`
   display: inline-flex;
-  flex-direction: row;
-  justify-content: center;
   align-items: center;
-
-  gap: 10px;
-
-  font-size: ${({ theme }) => theme.Font.Title.size};
-  font-weight: ${({ theme }) => theme.Font.Display.weight.strong};
-  
+  gap: ${({ theme }) => theme.Component.Spacing[200]};
   color: ${({ theme }) => theme.Colors.Content.Standard.Primary};
-  
+  ${typo("Title", "strong")}
+
   > svg {
     height: 28px;
     width: 28px;
@@ -35,7 +30,7 @@ function EmptyPage() {
   return (
     <Wrapper>
       <Title>
-        <Logo />
+        <Logo aria-hidden="true" />
         <p>디미고인</p>
       </Title>
     </Wrapper>

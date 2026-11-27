@@ -1,185 +1,104 @@
 import Papa from "papaparse";
 import { useEffect, useMemo, useState } from "react";
-import styled from "styled-components";
+import styled, { css } from "styled-components";
 import {
   deletePersonalInformationAll,
   getAllPersonalInformations,
   type PersonalInformation,
   setPersonalInformations,
 } from "../../api/auth.ts";
+import { UIBadge, UIButton, UIHeader, UITextButton } from "../../components/ui";
+import { EmptyState, PageContainer, Panel } from "../../layouts/PageLayout.tsx";
 import { useToast } from "../../providers/ToastProvider.tsx";
+import { typo } from "../../styles/mixins.ts";
 
-const Wrapper = styled.div`
-  height: 100%;
-  width: 100%;
-  display: flex;
-  flex-direction: column;
-  padding: 24px;
-  gap: 16px;
-
-  @media (max-width: 900px) {
-    padding: 12px;
-  }
-`;
-
-const Card = styled.div`
+const Card = styled(Panel)`
   flex: 1;
   min-height: 0;
-  background-color: ${({ theme }) => theme.Colors.Background.Standard.Primary};
-  border-radius: 8px;
-  padding: 16px;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
   overflow: hidden;
 `;
 
 const CardHead = styled.div`
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
-  gap: 10px;
-
-  h3 {
-    margin: 0;
-    font-size: ${({ theme }) => theme.Font.Headline.size};
-    color: ${({ theme }) => theme.Colors.Content.Standard.Primary};
-  }
-
-  p {
-    margin: 2px 0 0;
-    color: ${({ theme }) => theme.Colors.Content.Standard.Secondary};
-    font-size: ${({ theme }) => theme.Font.Body.size};
-  }
-`;
-
-const ActionButton = styled.button`
-  height: 40px;
-  min-width: 110px;
-  border: none;
-  border-radius: 8px;
-  padding: 0 14px;
-  background-color: ${({ theme }) => theme.Colors.Core.Brand.Primary};
-  color: white;
-  font-size: ${({ theme }) => theme.Font.Body.size};
-  cursor: pointer;
-  transition: background-color 0.2s ease;
-
-  &:hover {
-    background-color: ${({ theme }) => theme.Colors.Core.Brand.Primary}cc;
-  }
-
-  &:disabled {
-    background-color: ${({ theme }) => theme.Colors.Line.Outline};
-    cursor: not-allowed;
-  }
-`;
-
-const GhostButton = styled(ActionButton)`
-  background-color: ${({ theme }) => theme.Colors.Background.Standard.Tertiary};
-  color: ${({ theme }) => theme.Colors.Content.Standard.Primary};
-
-  &:hover {
-    background-color: ${({ theme }) => theme.Colors.Background.Standard.Tertiary}cc;
-  }
-`;
-
-const DangerButton = styled(ActionButton)`
-  background-color: ${({ theme }) => theme.Colors.Solid.Translucent.Red};
-  color: ${({ theme }) => theme.Colors.Solid.Red};
-
-  &:hover {
-    background-color: ${({ theme }) => theme.Colors.Solid.Translucent.Red}dd;
-  }
+  flex-wrap: wrap;
+  gap: ${({ theme }) => theme.Component.Spacing[300]};
 `;
 
 const TableWrapper = styled.div`
-  border: 1px solid ${({ theme }) => theme.Colors.Line.Outline};
-  border-radius: 8px;
+  flex: 1 1 auto;
+  min-height: 0;
   overflow: auto;
-  max-height: 80dvh;
+  border-radius: ${({ theme }) => theme.Component.Radius[400]};
+  box-shadow: inset 0 0 0 1px ${({ theme }) => theme.Colors.Line.Outline};
+  background-color: ${({ theme }) => theme.Colors.Components.Fill.Standard.Primary};
 `;
 
 const StyledTable = styled.table`
   width: 100%;
   border-collapse: collapse;
   table-layout: fixed;
-  background-color: ${({ theme }) => theme.Colors.Background.Standard.Primary};
 
   thead {
-    background-color: ${({ theme }) => theme.Colors.Background.Standard.Tertiary};
     position: sticky;
     top: 0;
     z-index: 1;
+    background-color: ${({ theme }) => theme.Colors.Components.Fill.Standard.Tertiary};
   }
 
-  th, td {
-    border-bottom: 1px solid ${({ theme }) => theme.Colors.Line.Outline};
-    padding: 10px;
+  th,
+  td {
+    padding: ${({ theme }) => `${theme.Component.Spacing[200]} ${theme.Component.Spacing[300]}`};
+    border-bottom: 1px solid ${({ theme }) => theme.Colors.Line.Divider};
     text-align: left;
-    font-size: ${({ theme }) => theme.Font.Body.size};
     color: ${({ theme }) => theme.Colors.Content.Standard.Primary};
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
+    ${typo("Callout", "regular")}
+  }
+
+  th {
+    color: ${({ theme }) => theme.Colors.Content.Standard.Secondary};
   }
 
   tbody tr:hover {
-    background-color: ${({ theme }) => theme.Colors.Background.Standard.Secondary};
+    background-color: ${({ theme }) => theme.Colors.Components.Interaction.Hover};
   }
 `;
 
-const SortButton = styled.button`
-  border: none;
-  background: transparent;
+const cellField = css<{ $changed?: boolean }>`
+  width: 100%;
+  height: 36px;
+  padding: 0 ${({ theme }) => theme.Component.Spacing[200]};
+  border: 1px solid ${({ theme }) => theme.Colors.Line.Outline};
+  border-radius: ${({ theme }) => theme.Component.Radius[300]};
+  background-color: ${({ $changed, theme }) =>
+    $changed ? theme.Colors.Core.Brand.Tertiary : theme.Colors.Components.Fill.Standard.Primary};
   color: ${({ theme }) => theme.Colors.Content.Standard.Primary};
-  font-size: ${({ theme }) => theme.Font.Body.size};
-  font-weight: ${({ theme }) => theme.Font.Body.weight.regular};
-  cursor: pointer;
-  padding: 0;
+  ${typo("Callout", "regular")}
+
+  &:focus {
+    outline: none;
+    border-color: ${({ theme }) => theme.Colors.Core.Brand.Primary};
+    box-shadow: inset 0 0 0 1px ${({ theme }) => theme.Colors.Core.Brand.Primary};
+  }
 `;
 
 const EditableInput = styled.input<{ $changed?: boolean }>`
-  width: 100%;
-  border: 1px solid ${({ theme }) => theme.Colors.Line.Outline};
-  background-color: ${({ $changed, theme }) => ($changed ? theme.Colors.Components.Translucent.Primary : theme.Colors.Background.Standard.Primary)};
-  color: ${({ theme }) => theme.Colors.Content.Standard.Primary};
-  border-radius: 6px;
-  padding: 8px;
-  font-size: ${({ theme }) => theme.Font.Body.size};
-
-  &:focus {
-    outline: none;
-    border-color: ${({ theme }) => theme.Colors.Core.Brand.Primary};
-  }
+  ${cellField}
 `;
 
 const EditableSelect = styled.select<{ $changed?: boolean }>`
-  width: 100%;
-  border: 1px solid ${({ theme }) => theme.Colors.Line.Outline};
-  background-color: ${({ $changed, theme }) => ($changed ? theme.Colors.Components.Translucent.Primary : theme.Colors.Background.Standard.Primary)};
-  color: ${({ theme }) => theme.Colors.Content.Standard.Primary};
-  border-radius: 6px;
-  padding: 8px;
-  font-size: ${({ theme }) => theme.Font.Body.size};
-
-  &:focus {
-    outline: none;
-    border-color: ${({ theme }) => theme.Colors.Core.Brand.Primary};
-  }
+  ${cellField}
 `;
 
 const ActionRow = styled.div`
   display: flex;
-  gap: 8px;
+  gap: ${({ theme }) => theme.Component.Spacing[200]};
   justify-content: flex-end;
   flex-wrap: wrap;
-`;
-
-const EmptyText = styled.p`
-  margin: 0;
-  color: ${({ theme }) => theme.Colors.Content.Standard.Secondary};
-  font-size: ${({ theme }) => theme.Font.Body.size};
 `;
 
 const templateFallbackHeaders = ["이메일", "학번", "성별(남/여)", "이름"];
@@ -487,82 +406,124 @@ function StudentInfoPage() {
       });
   }, [rows, sortDirection, sortKey]);
 
-  const sortLabel = (key: SortKey, label: string) => {
-    if (sortKey !== key) {
-      return label;
-    }
-
-    return `${label} ${sortDirection === "asc" ? "▲" : "▼"}`;
-  };
+  const sortHeader = (k: SortKey, label: string) => (
+    <UITextButton
+      size="Small"
+      tone={sortKey === k ? "Accent" : "Grayscale"}
+      trailingIcon={
+        sortKey === k ? (sortDirection === "asc" ? "arrow_upward" : "arrow_downward") : undefined
+      }
+      aria-sort={sortKey === k ? (sortDirection === "asc" ? "ascending" : "descending") : undefined}
+      onClick={() => onSort(k)}
+    >
+      {label}
+    </UITextButton>
+  );
 
   return (
-    <Wrapper>
+    <PageContainer>
       <Card>
         <CardHead>
-          <div>
-            <h3>학생정보 등록</h3>
-            <p>
-              {isEditMode
-                ? "수정 모드입니다. 수정 후 적용해주세요."
-                : "수정하기를 누르면 편집할 수 있습니다."}
-            </p>
-          </div>
+          <UIHeader
+            size="Small"
+            title="학생정보 등록"
+            subTitle={
+              isEditMode ? (
+                <UIBadge tone="Accent" leadingIcon="draw">
+                  수정 모드
+                </UIBadge>
+              ) : undefined
+            }
+            content={
+              isEditMode
+                ? "수정 모드입니다. 수정 후 적용해주세요. 변경된 칸은 분홍색으로 표시됩니다."
+                : "수정하기를 누르면 편집할 수 있습니다."
+            }
+          />
+          <ActionRow>
+            <UIButton
+              size="Small"
+              tone="Grayscale"
+              variant="Secondary"
+              leadingIcon="download"
+              onClick={downloadCurrentCsv}
+              disabled={currentInformations.length === 0}
+            >
+              CSV 다운로드
+            </UIButton>
+
+            {isEditMode ? (
+              <>
+                <input
+                  type="file"
+                  id="file-upload"
+                  style={{ display: "none" }}
+                  accept=".csv"
+                  onChange={(e) => {
+                    const file = e.target.files?.[0];
+                    if (file) {
+                      uploadFileToDraft(file);
+                    }
+                  }}
+                />
+                <UIButton
+                  size="Small"
+                  tone="Grayscale"
+                  variant="Secondary"
+                  leadingIcon="article"
+                  onClick={() => {
+                    const link = document.createElement("a");
+                    link.href = "/디미고인_학생정보_양식.csv";
+                    link.download = "디미고인_학생정보_양식.csv";
+                    document.body.appendChild(link);
+                    link.click();
+                    document.body.removeChild(link);
+                  }}
+                >
+                  양식 다운로드
+                </UIButton>
+                <UIButton
+                  size="Small"
+                  tone="Grayscale"
+                  variant="Secondary"
+                  leadingIcon="upload"
+                  onClick={() => {
+                    document.getElementById("file-upload")?.click();
+                  }}
+                >
+                  양식 업로드
+                </UIButton>
+                <UIButton
+                  size="Small"
+                  tone="Grayscale"
+                  variant="Secondary"
+                  leadingIcon="add"
+                  onClick={addDraftRow}
+                >
+                  행 추가
+                </UIButton>
+                <UIButton size="Small" tone="Negative" variant="Secondary" onClick={cancelEditMode}>
+                  취소
+                </UIButton>
+                <UIButton
+                  size="Small"
+                  leadingIcon="check"
+                  onClick={applyDraftInformations}
+                  disabled={draftInformations.length === 0}
+                >
+                  적용
+                </UIButton>
+              </>
+            ) : (
+              <UIButton size="Small" leadingIcon="draw" onClick={startEditMode}>
+                수정하기
+              </UIButton>
+            )}
+          </ActionRow>
         </CardHead>
 
-        <ActionRow>
-          <GhostButton onClick={downloadCurrentCsv} disabled={currentInformations.length === 0}>
-            CSV 다운로드
-          </GhostButton>
-
-          {isEditMode ? (
-            <>
-              <input
-                type="file"
-                id="file-upload"
-                style={{ display: "none" }}
-                accept=".csv"
-                onChange={(e) => {
-                  const file = e.target.files?.[0];
-                  if (file) {
-                    uploadFileToDraft(file);
-                  }
-                }}
-              />
-              <GhostButton
-                onClick={() => {
-                  const link = document.createElement("a");
-                  link.href = "/디미고인_학생정보_양식.csv";
-                  link.download = "디미고인_학생정보_양식.csv";
-                  document.body.appendChild(link);
-                  link.click();
-                  document.body.removeChild(link);
-                }}
-              >
-                양식 다운로드
-              </GhostButton>
-              <GhostButton
-                onClick={() => {
-                  document.getElementById("file-upload")?.click();
-                }}
-              >
-                양식 업로드
-              </GhostButton>
-              <GhostButton onClick={addDraftRow}>행 추가</GhostButton>
-              <DangerButton onClick={cancelEditMode}>취소</DangerButton>
-              <ActionButton
-                onClick={applyDraftInformations}
-                disabled={draftInformations.length === 0}
-              >
-                적용
-              </ActionButton>
-            </>
-          ) : (
-            <ActionButton onClick={startEditMode}>수정하기</ActionButton>
-          )}
-        </ActionRow>
-
         {rows.length === 0 ? (
-          <EmptyText>등록된 학생정보가 없습니다.</EmptyText>
+          <EmptyState>등록된 학생정보가 없습니다.</EmptyState>
         ) : (
           <TableWrapper>
             <StyledTable>
@@ -577,36 +538,12 @@ function StudentInfoPage() {
               </colgroup>
               <thead>
                 <tr>
-                  <th>
-                    <SortButton onClick={() => onSort("mail")}>
-                      {sortLabel("mail", "이메일")}
-                    </SortButton>
-                  </th>
-                  <th>
-                    <SortButton onClick={() => onSort("grade")}>
-                      {sortLabel("grade", "학년")}
-                    </SortButton>
-                  </th>
-                  <th>
-                    <SortButton onClick={() => onSort("class")}>
-                      {sortLabel("class", "반")}
-                    </SortButton>
-                  </th>
-                  <th>
-                    <SortButton onClick={() => onSort("number")}>
-                      {sortLabel("number", "번호")}
-                    </SortButton>
-                  </th>
-                  <th>
-                    <SortButton onClick={() => onSort("gender")}>
-                      {sortLabel("gender", "성별")}
-                    </SortButton>
-                  </th>
-                  <th>
-                    <SortButton onClick={() => onSort("name")}>
-                      {sortLabel("name", "이름")}
-                    </SortButton>
-                  </th>
+                  <th>{sortHeader("mail", "이메일")}</th>
+                  <th>{sortHeader("grade", "학년")}</th>
+                  <th>{sortHeader("class", "반")}</th>
+                  <th>{sortHeader("number", "번호")}</th>
+                  <th>{sortHeader("gender", "성별")}</th>
+                  <th>{sortHeader("name", "이름")}</th>
                   {isEditMode && <th>삭제</th>}
                 </tr>
               </thead>
@@ -689,7 +626,14 @@ function StudentInfoPage() {
                     </td>
                     {isEditMode && (
                       <td>
-                        <GhostButton onClick={() => removeDraftRow(index)}>삭제</GhostButton>
+                        <UIButton
+                          size="Small"
+                          tone="Negative"
+                          variant="Secondary"
+                          onClick={() => removeDraftRow(index)}
+                        >
+                          삭제
+                        </UIButton>
                       </td>
                     )}
                   </tr>
@@ -699,7 +643,7 @@ function StudentInfoPage() {
           </TableWrapper>
         )}
       </Card>
-    </Wrapper>
+    </PageContainer>
   );
 }
 

@@ -1,11 +1,10 @@
 import { createGlobalStyle } from "styled-components";
 
 const AppStyle = createGlobalStyle<{ $colorScheme: "light" | "dark" }>`
-  @import url("https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css");
-
   :root {
     color-scheme: ${({ $colorScheme }) => $colorScheme};
   }
+
   *, *::before, *::after {
     box-sizing: border-box;
     list-style: none;
@@ -28,12 +27,19 @@ const AppStyle = createGlobalStyle<{ $colorScheme: "light" | "dark" }>`
     margin: 0;
     padding: 0;
     color-scheme: ${({ $colorScheme }) => $colorScheme};
-    font-family: "Pretendard Variable", Pretendard, -apple-system,
-    BlinkMacSystemFont, system-ui, Roboto, "Helvetica Neue", "Segoe UI",
-    "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic",
-    "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", sans-serif;
-
+    font-family: ${({ theme }) => theme.FontFamily};
     font-size: 16px;
+    color: ${({ theme }) => theme.Colors.Content.Standard.Primary};
+    -webkit-font-smoothing: antialiased;
+  }
+
+  input, textarea, select, button {
+    font-family: inherit;
+  }
+
+  input, textarea {
+    -webkit-user-select: text;
+    user-select: text;
   }
 
   a {
@@ -44,7 +50,7 @@ const AppStyle = createGlobalStyle<{ $colorScheme: "light" | "dark" }>`
   img, svg {
     display: block;
     max-width: 100%;
-  } 
+  }
 
   button {
     font-family: inherit;
@@ -54,7 +60,7 @@ const AppStyle = createGlobalStyle<{ $colorScheme: "light" | "dark" }>`
   }
 
   * {
-    scrollbar-color: #888 #00000000;
+    scrollbar-color: ${({ theme }) => theme.Colors.Content.Standard.Quaternary} transparent;
   }
 `;
 

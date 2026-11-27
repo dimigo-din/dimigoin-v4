@@ -12,31 +12,36 @@ import {
 } from "../../api/laundry.ts";
 import CheckBox from "../../components/CheckBox.tsx";
 import Loading from "../../components/Loading.tsx";
-import { UISegmentedControl } from "../../components/ui";
+import {
+  UIButton,
+  UIIcon,
+  UIInput,
+  UISectionHeader,
+  UISegmentedControl,
+  UISelect,
+  UIValueList,
+} from "../../components/ui";
+import { Panel } from "../../layouts/PageLayout.tsx";
 import { useToast } from "../../providers/ToastProvider.tsx";
-import { Button } from "../../styles/components/button.ts";
-import { Input } from "../../styles/components/input.ts";
+import { typo } from "../../styles/mixins.ts";
 
 const Wrapper = styled.div`
   height: 100%;
   width: 100%;
 
   display: flex;
-  flex-direction: row;
   align-items: stretch;
-
-  padding: 24px;
-
-  gap: 24px;
+  gap: ${({ theme }) => theme.Component.Spacing[550]};
+  padding: ${({ theme }) => theme.Component.Spacing[550]};
 
   @media (max-width: 1200px) {
-    gap: 16px;
-    padding: 16px;
+    gap: ${({ theme }) => theme.Component.Spacing[400]};
+    padding: ${({ theme }) => theme.Component.Spacing[400]};
   }
 
   @media (max-width: 900px) {
     flex-direction: column;
-    padding: 12px;
+    padding: ${({ theme }) => theme.Component.Spacing[300]};
   }
 `;
 
@@ -44,11 +49,10 @@ const ControllerBox = styled.div`
   flex: 1;
   min-width: 360px;
   height: 100%;
-  
+
   display: flex;
   flex-direction: column;
-  
-  gap: 16px;
+  gap: ${({ theme }) => theme.Component.Spacing[400]};
 
   @media (max-width: 900px) {
     min-width: 0;
@@ -56,80 +60,18 @@ const ControllerBox = styled.div`
   }
 `;
 
-const FitController = styled.div`
-  height: fit-content;
-  width: 100%;
-  
-  display: flex;
-  flex-direction: column;
-
-  border-radius: 12px;
-  background-color: ${({ theme }) => theme.Colors.Background.Standard.Secondary};
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
-  
-  padding: 16px;
-  gap: 8px;
-`;
-
-const StretchController = styled.div`
-  flex: 1;
-  width: 100%;
-  
-  display: flex;
-  flex-direction: column;
-
-  border-radius: 12px;
-  background-color: ${({ theme }) => theme.Colors.Background.Standard.Secondary};
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
-  
-  padding: 16px;
-  gap: 8px;
-
-  overflow-y: auto;
-`;
-
-const TimelineListItemBlock = styled.div<{ selected: boolean }>`
-  min-height: 48px;
-  width: 100%;
-
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  
-  border-radius: 12px;
-  
-  font-size: ${({ theme }) => theme.Font.Headline.size};
-  background-color: ${({ theme, selected }) => (selected ? theme.Colors.Components.Translucent.Primary : theme.Colors.Background.Standard.Tertiary)};
-  color: ${({ theme }) => theme.Colors.Content.Standard.Primary};
-  padding: 0 12px;
-  box-shadow: ${({ selected }) => (selected ? "0 2px 8px rgba(0, 0, 0, 0.12)" : "0 1px 4px rgba(0, 0, 0, 0.08)")};
-  cursor: pointer;
-`;
-
-const TimelineListItemEnableIndicator = styled.div<{ enabled?: boolean }>`
-  font-size: ${({ theme }) => theme.Font.Body.size};
-  color: ${({ theme }) => theme.Colors.Content.Standard.Primary};
-  background-color: ${({ theme, enabled }) => (enabled ? theme.Colors.Core.Status.Positive : theme.Colors.Core.Status.Translucent.Positive)};
-  
-  padding: 0.5dvh 0.5dvw;
-  
-  border-radius: 8px;
-`;
-
 const TimelineDetail = styled.div`
   height: 100%;
-  width: 65%;
+  width: 62%;
   min-width: 0;
-  
+
   display: flex;
   flex-direction: column;
-  padding: 16px;
-  gap: 10px;
-  
-  background-color: ${({ theme }) => theme.Colors.Background.Standard.Secondary};
-  border-radius: 12px;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
+  gap: ${({ theme }) => theme.Component.Spacing[300]};
+  padding: ${({ theme }) => theme.Component.Spacing[400]};
 
+  background-color: ${({ theme }) => theme.Colors.Background.Standard.Secondary};
+  border-radius: ${({ theme }) => theme.Component.Radius[400]};
   overflow-y: auto;
   overflow-x: hidden;
 
@@ -137,131 +79,82 @@ const TimelineDetail = styled.div`
     width: 100%;
     height: auto;
     min-height: 360px;
-    padding: 12px;
+    padding: ${({ theme }) => theme.Component.Spacing[300]};
   }
 `;
 
 const TimeBlock = styled.div`
   width: 100%;
-
   display: flex;
   flex-direction: column;
-
-  gap: 8px;
+  gap: ${({ theme }) => theme.Component.Spacing[200]};
+  padding: ${({ theme }) => theme.Component.Spacing[300]};
+  border-radius: ${({ theme }) => theme.Component.Radius[400]};
+  background-color: ${({ theme }) => theme.Colors.Components.Fill.Standard.Primary};
+  box-shadow: inset 0 0 0 1px ${({ theme }) => theme.Colors.Line.Outline};
 `;
 
 const Time = styled.div`
-  flex: 0 0 auto;
-  
-  min-height: 52px;
   width: 100%;
-  
   display: flex;
-  flex-direction: row;
-  flex-wrap: nowrap;
   align-items: center;
-  gap: 10px;
-  
-  color: ${({ theme }) => theme.Colors.Content.Standard.Primary};
-  
-  background-color: ${({ theme }) => theme.Colors.Background.Standard.Tertiary};
-  border-radius: 12px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+  flex-wrap: wrap;
+  gap: ${({ theme }) => theme.Component.Spacing[300]};
+`;
 
-  padding: 8px 12px;
-  
-  input {
-    padding: 0 10px;
-    border-radius: 8px;
-    border: 1px solid ${({ theme }) => theme.Colors.Line.Outline};
-  }
-
+const TimeInput = styled(UIInput)`
+  width: 150px;
 `;
 
 const GradeCheckGroup = styled.div`
   display: flex;
-  flex-direction: row;
   flex-wrap: nowrap;
-  gap: 10px;
+  gap: ${({ theme }) => theme.Component.Spacing[200]};
   align-items: center;
   flex: 1;
   min-width: 0;
-  padding-left: 4px;
-
-  @media (max-width: 1200px) {
-    width: 100%;
-    padding-left: 0;
-    flex-wrap: wrap;
-    gap: 8px;
-  }
-
-  @media (max-width: 900px) {
-    width: 100%;
-    padding-left: 0;
-    flex-wrap: wrap;
-  }
 `;
 
-const Select = styled.select`
-  font-size: ${({ theme }) => theme.Font.Headline.size};
-  background-color: ${({ theme }) => theme.Colors.Background.Standard.Tertiary};
-  appearance: none;
-  -webkit-appearance: none;
-  -moz-appearance: none;
-  color: ${({ theme }) => theme.Colors.Content.Standard.Secondary};
-  border: 1px solid ${({ theme }) => theme.Colors.Line.Outline};
-  border-radius: 8px;
-
-  padding: 4px 8px;
-
-  width: auto;
-`;
-
-const Text = styled.p`
-  color: ${({ theme }) => theme.Colors.Content.Standard.Primary};
-  font-size: ${({ theme }) => theme.Font.Callout.size};
-  font-weight: 600;
-`;
-
-const DeleteTime = styled.div`
-  margin-left: auto;
-  flex: 0 0 auto;
-  
-  border-radius: 8px;
-  
-  background-color: ${({ theme }) => theme.Colors.Core.Status.Negative};
-  color: ${({ theme }) => theme.Colors.Content.Standard.Primary};
-  
-  padding: 8px 12px;
-  cursor: pointer;
-`;
-
-const LaundryTimeChildMachine = styled.div`
+const MachineList = styled.div`
   display: flex;
-  flex-direction: row;
+  flex-direction: column;
+  gap: ${({ theme }) => theme.Component.Spacing[100]};
+  margin-left: ${({ theme }) => theme.Component.Spacing[300]};
+  padding-left: ${({ theme }) => theme.Component.Spacing[300]};
+  border-left: 2px solid ${({ theme }) => theme.Colors.Line.Divider};
+`;
+
+const MachineRow = styled.div`
+  display: flex;
   align-items: center;
-  width: 100%;
-  flex-wrap: wrap;
-  
-  gap: 8px;
-  
-  margin-left: 0;
-  padding: 8px 12px;
-  background-color: ${({ theme }) => theme.Colors.Background.Standard.Primary};
-  border-radius: 8px;
-`;
-
-const UnassignMachineButton = styled.div`
-  margin-left: auto;
-  
-  border-radius: 6px;
-
-  background-color: ${({ theme }) => theme.Colors.Core.Status.Negative};
+  gap: ${({ theme }) => theme.Component.Spacing[300]};
+  min-height: 40px;
   color: ${({ theme }) => theme.Colors.Content.Standard.Primary};
-  
-  padding: 6px 10px;
-  cursor: pointer;
+  ${typo("Callout", "regular")}
+
+  > span {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
 `;
+
+const AddMachineSelect = styled(UISelect)`
+  max-width: 360px;
+`;
+
+const Notice = styled.div`
+  display: flex;
+  align-items: center;
+  gap: ${({ theme }) => theme.Component.Spacing[200]};
+  padding: ${({ theme }) => `${theme.Component.Spacing[300]} ${theme.Component.Spacing[400]}`};
+  border-radius: ${({ theme }) => theme.Component.Radius[400]};
+  background-color: ${({ theme }) => theme.Colors.Core.Status.Translucent.Negative};
+  color: ${({ theme }) => theme.Colors.Core.Status.Negative};
+  ${typo("Callout", "strong")}
+`;
+
+const machineLabel = (machine: LaundryMachine) =>
+  `(${machine.gender === "male" ? "남" : "여"}) ${machine.name} ${machine.type === "washer" ? "세탁기" : "건조기"}`;
 
 function LaundryTimelinePage() {
   const { showToast } = useToast();
@@ -539,8 +432,9 @@ function LaundryTimelinePage() {
               return (
                 <TimeBlock key={time.id}>
                   <Time>
-                    <Input
-                      type={"time"}
+                    <TimeInput
+                      type="time"
+                      aria-label="세탁 시간"
                       value={time.time}
                       onChange={(e) => updateTimeForTime(time.id, e.target.value)}
                     />
@@ -588,101 +482,94 @@ function LaundryTimelinePage() {
                         }}
                       />
                     </GradeCheckGroup>
-                    <DeleteTime onClick={() => deleteTime(time.id)}>삭제</DeleteTime>
-                  </Time>
-                  {time.assigns.map((assign) => {
-                    return (
-                      <LaundryTimeChildMachine key={`${time.id}_${assign.laundry_machine.id}`}>
-                        <div />
-                        <Text>ㄴ</Text>
-                        <Select value={assign.laundry_machine.id}>
-                          {machineList &&
-                            machineList.map((machine) => {
-                              return (
-                                <option key={machine.id} value={machine.id}>
-                                  ({machine.gender === "male" ? "남" : "여"}) {machine.name}{" "}
-                                  {machine.type === "washer" ? "세탁기" : "건조기"}
-                                </option>
-                              );
-                            })}
-                        </Select>
-                        <UnassignMachineButton
-                          onClick={() => unassignMachine(time.id, assign.laundry_machine.id)}
-                        >
-                          삭제
-                        </UnassignMachineButton>
-                      </LaundryTimeChildMachine>
-                    );
-                  })}
-                  <LaundryTimeChildMachine>
-                    <div />
-                    <Text>ㄴ</Text>
-                    <Select
-                      value={"add"}
-                      onInput={(e) => assignMachine(time.id, (e.target as HTMLSelectElement).value)}
+                    <UIButton
+                      size="Small"
+                      tone="Negative"
+                      variant="Secondary"
+                      leadingIcon="delete"
+                      onClick={() => deleteTime(time.id)}
                     >
-                      <option value={"add"}>추가하기</option>
-                      {machineList &&
-                        machineList.map((machine) => {
-                          return (
-                            <option key={machine.id} value={machine.id}>
-                              ({machine.gender === "male" ? "남" : "여"}) {machine.name}{" "}
-                              {machine.type === "washer" ? "세탁기" : "건조기"}
-                            </option>
-                          );
-                        })}
-                    </Select>
-                  </LaundryTimeChildMachine>
+                      시간 삭제
+                    </UIButton>
+                  </Time>
+                  <MachineList>
+                    {time.assigns.map((assign) => {
+                      const machine =
+                        machineList?.find((m) => m.id === assign.laundry_machine.id) ??
+                        assign.laundry_machine;
+                      return (
+                        <MachineRow key={`${time.id}_${assign.laundry_machine.id}`}>
+                          <UIIcon name="laundry" size={20} />
+                          <span>{machineLabel(machine)}</span>
+                          <UIButton
+                            size="Small"
+                            tone="Grayscale"
+                            variant="Secondary"
+                            onClick={() => unassignMachine(time.id, assign.laundry_machine.id)}
+                          >
+                            배정 해제
+                          </UIButton>
+                        </MachineRow>
+                      );
+                    })}
+                    <AddMachineSelect
+                      aria-label="세탁기 배정 추가"
+                      leadingIcon="add"
+                      value="add"
+                      onChange={(e) => assignMachine(time.id, e.target.value)}
+                    >
+                      <option value="add">세탁/건조기 배정 추가하기</option>
+                      {machineList?.map((machine) => (
+                        <option key={machine.id} value={machine.id}>
+                          {machineLabel(machine)}
+                        </option>
+                      ))}
+                    </AddMachineSelect>
+                  </MachineList>
                 </TimeBlock>
               );
             })}
       </TimelineDetail>
       <ControllerBox>
-        <FitController>
-          <Text>🚨 세탁 일정이 변경되면 신청된 세탁이 모두 초기화됩니다!</Text>
-        </FitController>
-        <StretchController>
-          <Text>세탁 일정 목록</Text>
+        <Notice role="alert">
+          <UIIcon name="report" />
+          세탁 일정이 변경되면 신청된 세탁이 모두 초기화됩니다!
+        </Notice>
+        <Panel style={{ flex: 1, overflowY: "auto" }}>
+          <UISectionHeader size="Small" leftIcon="calendar_month" title="세탁 일정 목록" />
           {timelineList !== null ? (
-            timelineList.map((tli) => {
-              return (
-                <TimelineListItemBlock
-                  key={tli.id}
-                  selected={!!currentTimeline && currentTimeline.id === tli.id}
-                  onClick={() => getTimeline(tli.id)}
-                >
-                  {tli.name}
-                  <TimelineListItemEnableIndicator enabled={tli.enabled}>
-                    {tli.enabled ? "활성" : "비활성"}
-                  </TimelineListItemEnableIndicator>
-                </TimelineListItemBlock>
-              );
-            })
+            timelineList.map((tli) => (
+              <UIValueList
+                key={tli.id}
+                tone={currentTimeline?.id === tli.id ? "Active" : "Outlined"}
+                title={tli.name}
+                content={tli.enabled ? "● 활성" : "비활성"}
+                onClick={() => getTimeline(tli.id)}
+              />
+            ))
           ) : (
             <Loading />
           )}
-        </StretchController>
+        </Panel>
         {currentTimeline && (
-          <>
-            <FitController>
-              <Text>분류</Text>
-              <UISegmentedControl
-                items={[
-                  { label: `1학년`, value: "1" },
-                  { label: `2학년`, value: "2" },
-                  { label: `3학년`, value: "3" },
-                  { label: `전체`, value: "all" },
-                ]}
-                value={gradeSegmentValue}
-                onChange={(value) =>
-                  setFilterGrade(value === "all" ? null : (parseInt(value) as 1 | 2 | 3))
-                }
-              />
-            </FitController>
-            <FitController>
-              <Button onClick={() => addTime()}>세탁시간 추가하기</Button>
-            </FitController>
-          </>
+          <Panel>
+            <UISectionHeader size="Small" leftIcon="filter" title="분류" />
+            <UISegmentedControl
+              items={[
+                { label: "1학년", value: "1" },
+                { label: "2학년", value: "2" },
+                { label: "3학년", value: "3" },
+                { label: "전체", value: "all" },
+              ]}
+              value={gradeSegmentValue}
+              onChange={(value) =>
+                setFilterGrade(value === "all" ? null : (parseInt(value, 10) as 1 | 2 | 3))
+              }
+            />
+            <UIButton fullWidth leadingIcon="add" onClick={() => addTime()}>
+              세탁시간 추가하기
+            </UIButton>
+          </Panel>
         )}
       </ControllerBox>
     </Wrapper>

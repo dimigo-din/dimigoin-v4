@@ -16,30 +16,34 @@ import {
 import { type User } from "../../api/user.ts";
 import Loading from "../../components/Loading.tsx";
 import SearchStudent from "../../components/SearchStudent.tsx";
-import { UISegmentedControl, UISelectField } from "../../components/ui";
+import {
+  UIButton,
+  UIDivider,
+  UISectionHeader,
+  UISegmentedControl,
+  UISelectField,
+  UIValueList,
+} from "../../components/ui";
+import { EmptyState, Panel } from "../../layouts/PageLayout.tsx";
 import { useToast } from "../../providers/ToastProvider.tsx";
-import { Button } from "../../styles/components/button.ts";
 
 const Wrapper = styled.div`
   height: 100%;
   width: 100%;
 
   display: flex;
-  flex-direction: row;
   align-items: stretch;
-
-  padding: 24px;
-
-  gap: 24px;
+  gap: ${({ theme }) => theme.Component.Spacing[550]};
+  padding: ${({ theme }) => theme.Component.Spacing[550]};
 
   @media (max-width: 1200px) {
-    gap: 16px;
-    padding: 16px;
+    gap: ${({ theme }) => theme.Component.Spacing[400]};
+    padding: ${({ theme }) => theme.Component.Spacing[400]};
   }
 
   @media (max-width: 900px) {
     flex-direction: column;
-    padding: 12px;
+    padding: ${({ theme }) => theme.Component.Spacing[300]};
   }
 `;
 
@@ -47,108 +51,41 @@ const ControllerBox = styled.div`
   flex: 1;
   min-width: 0;
   height: 100%;
-  
+  overflow-y: auto;
+
   display: flex;
   flex-direction: column;
-  
-  gap: 16px;
+  gap: ${({ theme }) => theme.Component.Spacing[400]};
 `;
 
 const BodyBox = styled.div`
   height: 100%;
-  width: 65%;
+  width: 62%;
   min-width: 0;
-  
+
   display: flex;
-  flex-direction: row;
-  align-items: center;
-  
+  align-items: stretch;
+  gap: ${({ theme }) => theme.Component.Spacing[300]};
+  padding: ${({ theme }) => theme.Component.Spacing[300]};
+
   background-color: ${({ theme }) => theme.Colors.Background.Standard.Secondary};
-  border-radius: 12px;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
+  border-radius: ${({ theme }) => theme.Component.Radius[400]};
 
   @media (max-width: 900px) {
     width: 100%;
     min-height: 360px;
   }
-  
-  > hr {
-    width: 0.7px;
-    height: 85%; 
-    border: 1px solid ${({ theme }) => theme.Colors.Line.Outline};
-  }
 `;
 
 const LaundryListContainer = styled.div`
   flex: 1;
+  min-width: 0;
   height: 100%;
 
   display: flex;
   flex-direction: column;
-  gap: 8px;
-
-  padding: 10px;
+  gap: ${({ theme }) => theme.Component.Spacing[200]};
   overflow-y: auto;
-`;
-
-const FitController = styled.div`
-  height: fit-content;
-  width: 100%;
-  
-  display: flex;
-  flex-direction: column;
-
-  border-radius: 12px;
-  background-color: ${({ theme }) => theme.Colors.Background.Standard.Secondary};
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
-  
-  padding: 16px;
-  gap: 8px;
-`;
-
-const StretchController = styled.div`
-  flex: 1;
-  width: 100%;
-  
-  display: flex;
-  flex-direction: column;
-
-  border-radius: 12px;
-  background-color: ${({ theme }) => theme.Colors.Background.Standard.Secondary};
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
-  
-  padding: 16px;
-  gap: 8px;
-`;
-
-const Text = styled.p`
-  color: ${({ theme }) => theme.Colors.Content.Standard.Primary};
-  font-size: ${({ theme }) => theme.Font.Callout.size};
-  font-weight: 600;
-`;
-
-const LaundryApply = styled.div<{ selected?: boolean }>`
-  flex: 0 0 auto;
-  
-  height: 5dvh;
-  width: 100%;
-  
-  display: flex;
-  flex-direction: row;
-  justify-content: space-between;
-  align-items: center;
-  
-  color: ${({ theme }) => theme.Colors.Content.Standard.Primary};
-
-  font-size: ${({ theme }) => theme.Font.Headline.size};
-  
-  background-color: ${({ theme }) => theme.Colors.Background.Standard.Tertiary};
-  border-radius: 12px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
-
-  padding: 1dvh 1dvw;
-
-  ${({ selected, theme }) => selected && `background-color: ${theme.Colors.Core.Brand.Primary};`}
 `;
 
 function LaundryApplyPage() {
@@ -317,6 +254,7 @@ function LaundryApplyPage() {
     <Wrapper>
       <BodyBox>
         <LaundryListContainer>
+          <UISectionHeader size="Small" leftIcon="laundry" title="세탁/건조기" />
           {isLoading ? (
             <Loading />
           ) : (
@@ -335,20 +273,33 @@ function LaundryApplyPage() {
                 )?.grade;
 
                 return (
-                  <LaundryApply
+                  <UIValueList
                     key={m.id}
-                    selected={selectedMachine === machines.indexOf(m)}
+                    tone={selectedMachine === machines.indexOf(m) ? "Active" : "Outlined"}
+                    subTitle={m.type === "washer" ? "세탁기" : "건조기"}
+                    title={m.name}
+                    content={`${timelineGrade}학년 ${m.gender === "male" ? "남자" : "여자"}`}
                     onClick={() => setSelectedMachine(machines.indexOf(m))}
-                  >
-                    <span>{`[${m.type === "washer" ? "세탁기" : "건조기"}] ${m.name}`}</span>
-                    <span>{`(${timelineGrade}학년 ${m.gender === "male" ? "남자" : "여자"})`}</span>
-                  </LaundryApply>
+                  />
                 );
               })
           )}
         </LaundryListContainer>
-        <hr />
+        <UIDivider vertical />
         <LaundryListContainer>
+          <UISectionHeader
+            size="Small"
+            leftIcon="schedule"
+            title="시간표"
+            value={
+              selectedMachine !== null && machines[selectedMachine]
+                ? machines[selectedMachine].name
+                : undefined
+            }
+          />
+          {selectedMachine === null && !isLoading ? (
+            <EmptyState>세탁/건조기를 선택해주세요.</EmptyState>
+          ) : null}
           {isLoading ? (
             <Loading />
           ) : (
@@ -359,29 +310,31 @@ function LaundryApplyPage() {
                 t.assigns.find((a) => a.laundry_machine.id === machines[selectedMachine].id),
               )
               .sort((a, b) => a.time.localeCompare(b.time))
-              .map((time) => (
-                <LaundryApply key={time.id}>
-                  <span>{time.time}</span>
-                  {(() => {
-                    const user = applies.find(
-                      (a) =>
-                        a.laundry_machine.id === machines[selectedMachine].id &&
-                        a.laundry_time.id === time.id,
-                    )?.user;
-                    return (
-                      user && (
-                        <span>{`${user.grade}${user.class}${("0" + user.number).slice(-2)} ${user.name}`}</span>
-                      )
-                    );
-                  })()}
-                </LaundryApply>
-              ))
+              .map((time) => {
+                const user = applies.find(
+                  (a) =>
+                    a.laundry_machine.id === machines[selectedMachine].id &&
+                    a.laundry_time.id === time.id,
+                )?.user;
+                return (
+                  <UIValueList
+                    key={time.id}
+                    tone={user ? "Outlined" : "Disabled"}
+                    title={time.time}
+                    content={
+                      user
+                        ? `${user.grade}${user.class}${("0" + user.number).slice(-2)} ${user.name}`
+                        : "비어 있음"
+                    }
+                  />
+                );
+              })
           )}
         </LaundryListContainer>
       </BodyBox>
       <ControllerBox>
-        <FitController>
-          <Text>분류</Text>
+        <Panel>
+          <UISectionHeader size="Small" leftIcon="filter" title="분류" />
           <UISegmentedControl
             items={[
               { label: "1학년", value: "1" },
@@ -407,9 +360,9 @@ function LaundryApplyPage() {
               setSelectedMachine(null);
             }}
           />
-        </FitController>
-        <FitController>
-          <Text>세탁/건조 신청</Text>
+        </Panel>
+        <Panel>
+          <UISectionHeader size="Small" leftIcon="add" title="세탁/건조 신청" />
           <SearchStudent
             setNewUser={setNewUser}
             nameResults={nameResults}
@@ -474,17 +427,16 @@ function LaundryApplyPage() {
                 : []),
             ]}
           />
-          <Button
-            type={"primary"}
-            style={{ height: "5dvh", padding: 0 }}
+          <UIButton
+            fullWidth
             disabled={newUser === null || applyMachineId === null || applyTimeId === null}
             onClick={applyLaundry}
           >
             세탁/건조 신청
-          </Button>
-        </FitController>
-        <StretchController>
-          <Text>세탁/건조 신청 취소</Text>
+          </UIButton>
+        </Panel>
+        <Panel>
+          <UISectionHeader size="Small" leftIcon="block" title="세탁/건조 신청 취소" />
           <UISelectField
             value={cancleMachineId || ""}
             onChange={(e) => {
@@ -547,15 +499,16 @@ function LaundryApplyPage() {
                 : []),
             ]}
           />
-          <Button
-            type={"primary"}
-            style={{ height: "5dvh", padding: 0 }}
+          <UIButton
+            fullWidth
+            tone="Negative"
+            variant="Secondary"
             disabled={cancleMachineId === null || cancleTimeId === null}
             onClick={deleteLaundry}
           >
             세탁/건조 신청 취소
-          </Button>
-        </StretchController>
+          </UIButton>
+        </Panel>
       </ControllerBox>
     </Wrapper>
   );

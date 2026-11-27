@@ -1,41 +1,39 @@
 import { format } from "date-fns";
-import html2canvas from "html2canvas";
-import { useEffect, useRef, useState } from "react";
-import styled from "styled-components";
+import { useEffect, useState } from "react";
+import styled, { useTheme } from "styled-components";
 import {
+  getSeatLayout,
   getStay,
   getStayApply,
   getStayList,
-  getSeatLayout,
   type SeatLayout,
   type Stay,
   type StayApply,
   type StayListItem,
 } from "../../api/stay.ts";
-import Loading from "../../components/Loading.tsx";
+import { UIButton, UISectionHeader, UISelectField } from "../../components/ui";
+import { EmptyState, Panel } from "../../layouts/PageLayout.tsx";
 import { useToast } from "../../providers/ToastProvider.tsx";
-import { Button } from "../../styles/components/button.ts";
-import { Select } from "../../styles/components/select.ts";
+import { typo } from "../../styles/mixins.ts";
+import { seatLayoutToPng } from "../../utils/seatLayout2png.ts";
 
 const Wrapper = styled.div`
   height: 100%;
   width: 100%;
 
   display: flex;
-  flex-direction: row;
   align-items: stretch;
-
-  gap: 24px;
-  padding: 24px;
+  gap: ${({ theme }) => theme.Component.Spacing[550]};
+  padding: ${({ theme }) => theme.Component.Spacing[550]};
 
   @media (max-width: 1200px) {
-    gap: 16px;
-    padding: 16px;
+    gap: ${({ theme }) => theme.Component.Spacing[400]};
+    padding: ${({ theme }) => theme.Component.Spacing[400]};
   }
 
   @media (max-width: 900px) {
     flex-direction: column;
-    padding: 12px;
+    padding: ${({ theme }) => theme.Component.Spacing[300]};
   }
 `;
 
@@ -46,12 +44,11 @@ const StayApplyContainer = styled.div`
 
   display: flex;
   flex-direction: column;
-
-  gap: 8px;
-  padding: 10px;
+  gap: ${({ theme }) => theme.Component.Spacing[200]};
+  padding: ${({ theme }) => theme.Component.Spacing[300]};
 
   background-color: ${({ theme }) => theme.Colors.Background.Standard.Secondary};
-  border-radius: 12px;
+  border-radius: ${({ theme }) => theme.Component.Radius[400]};
 
   @media (max-width: 900px) {
     width: 100%;
@@ -65,38 +62,17 @@ const ControllerContainer = styled.div`
 
   display: flex;
   flex-direction: column;
-
+  gap: ${({ theme }) => theme.Component.Spacing[400]};
   overflow-y: auto;
-
-  gap: 16px;
-
-  color: ${({ theme }) => theme.Colors.Content.Standard.Primary};
-`;
-
-const FitContainer = styled.div`
-  height: fit-content;
-  width: 100%;
-
-  border-radius: 12px;
-
-  background-color: ${({ theme }) => theme.Colors.Background.Standard.Secondary};
-  padding: 16px;
-
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
 `;
 
 const SeatBox = styled.div`
   flex: 0 0 auto;
-
   height: 100%;
   width: 100%;
-
   background-color: ${({ theme }) => theme.Colors.Background.Standard.Secondary};
-  border-radius: 12px;
-
-  overflow: scroll;
+  border-radius: ${({ theme }) => theme.Component.Radius[400]};
+  overflow: auto;
 `;
 
 const SeatRow = styled.div`
@@ -106,49 +82,72 @@ const SeatRow = styled.div`
     display: inline-flex;
     justify-content: center;
     align-items: center;
-
     white-space: pre-line;
 
     width: 4.5dvw;
-    height: 3.5 dvw;
+    height: 3.5dvw;
+    padding: ${({ theme }) => theme.Component.Spacing[100]};
+    margin: ${({ theme }) => theme.Component.Spacing[100]};
 
-    padding: 4px;
-
-    margin: 4px;
-
-    background-color: ${({ theme }) => theme.Colors.Background.Standard.Tertiary};
-    border-radius: 8px;
+    background-color: ${({ theme }) => theme.Colors.Components.Fill.Standard.Primary};
+    box-shadow: inset 0 0 0 1px ${({ theme }) => theme.Colors.Line.Outline};
+    border-radius: ${({ theme }) => theme.Component.Radius[300]};
 
     text-align: center;
-
-    color: ${({ theme }) => theme.Colors.Content.Standard.Secondary};
+    color: ${({ theme }) => theme.Colors.Content.Standard.Tertiary};
+    ${typo("Caption", "regular")}
   }
 
   > div.taken-1 {
-    color: rgb(59, 130, 246);
-    background-color: rgba(59, 130, 246, 0.15);
+    color: ${({ theme }) => theme.Colors.Solid.Blue};
+    background-color: ${({ theme }) => theme.Colors.Solid.Translucent.Blue};
+    box-shadow: none;
   }
 
   > div.taken-2 {
-    color: rgb(139, 92, 246);
-    background-color: rgba(139, 92, 246, 0.15);
+    color: ${({ theme }) => theme.Colors.Solid.Purple};
+    background-color: ${({ theme }) => theme.Colors.Solid.Translucent.Purple};
+    box-shadow: none;
   }
 
   > div.taken-3 {
-    color: rgb(236, 72, 153);
-    background-color: rgba(236, 72, 153, 0.15);
+    color: ${({ theme }) => theme.Colors.Solid.Pink};
+    background-color: ${({ theme }) => theme.Colors.Solid.Translucent.Pink};
+    box-shadow: none;
   }
 `;
 
-const Text = styled.p`
-  color: ${({ theme }) => theme.Colors.Content.Standard.Primary};
-  margin-bottom: 2px;
+const Legend = styled.div`
+  display: flex;
+  flex-wrap: wrap;
+  gap: ${({ theme }) => theme.Component.Spacing[300]};
+  color: ${({ theme }) => theme.Colors.Content.Standard.Secondary};
+  ${typo("Footnote", "regular")}
+
+  > span {
+    display: inline-flex;
+    align-items: center;
+    gap: ${({ theme }) => theme.Component.Spacing[100]};
+  }
+
+  > span::before {
+    content: "";
+    width: 10px;
+    height: 10px;
+    border-radius: ${({ theme }) => theme.Component.Radius[100]};
+    background-color: var(--legend);
+  }
+`;
+
+const SeatDivider = styled.div`
+  height: 1px;
+  margin: ${({ theme }) => `${theme.Component.Spacing[200]} 0 ${theme.Component.Spacing[400]}`};
+  background-color: ${({ theme }) => theme.Colors.Line.Divider};
 `;
 
 function ViewStaySeatPage() {
   const { showToast } = useToast();
-
-  const seatBoxRef = useRef<HTMLDivElement | null>(null);
+  const theme = useTheme();
 
   const [stayList, setStayList] = useState<StayListItem[] | null>(null);
   const [currentStayIndex, setCurrentStayIndex] = useState<number>(0);
@@ -208,47 +207,17 @@ function ViewStaySeatPage() {
   };
 
   const downloadImage = async () => {
-    if (seatBoxRef.current === null) {
+    if (!currentStay || !seatLayout || !stayApplies) {
       showToast("좌석 배치도를 불러오는 중입니다...", "warning");
       return;
     }
 
-    if (!seatBoxRef.current) return;
-
-    const originalElement = seatBoxRef.current;
-
     try {
-      const clonedElement = originalElement.cloneNode(true) as HTMLElement;
-
-      clonedElement.style.position = "fixed";
-      clonedElement.style.top = "-99999px";
-      clonedElement.style.left = "-99999px";
-      clonedElement.style.overflow = "visible";
-      clonedElement.style.height = "auto";
-      clonedElement.style.width = "auto";
-      clonedElement.style.maxHeight = "none";
-      clonedElement.style.maxWidth = "none";
-      clonedElement.style.zIndex = "9999";
-
-      document.body.appendChild(clonedElement);
-
-      await new Promise((resolve) => setTimeout(resolve, 100));
-
-      const canvas = await html2canvas(clonedElement, {
-        scale: 4,
-        useCORS: true,
-        allowTaint: true,
-        backgroundColor: "#ffffff",
-        logging: false,
-      });
-
-      document.body.removeChild(clonedElement);
-
-      const dataUrl = canvas.toDataURL("image/png", 1.0);
+      const dataUrl = await seatLayoutToPng(seatLayout, currentStay, stayApplies);
 
       const link = document.createElement("a");
       link.href = dataUrl;
-      link.download = `${currentStay?.name || "seat-layout"} (${format(new Date(currentStay?.stay_from || new Date()), "MM-dd")}~${format(new Date(currentStay?.stay_to || new Date()), "MM-dd")}).png`;
+      link.download = `${currentStay.name} (${format(new Date(currentStay.stay_from), "MM-dd")}~${format(new Date(currentStay.stay_to), "MM-dd")}).png`;
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
@@ -257,15 +226,6 @@ function ViewStaySeatPage() {
     } catch (error) {
       console.error("이미지 내보내기 실패:", error);
       showToast("이미지 내보내기에 실패했습니다.", "danger");
-
-      const clonedElements = document.querySelectorAll(
-        '[style*="position: fixed"][style*="top: -99999px"]',
-      );
-      clonedElements.forEach((el) => {
-        if (document.body.contains(el)) {
-          document.body.removeChild(el);
-        }
-      });
     }
   };
 
@@ -273,7 +233,12 @@ function ViewStaySeatPage() {
     getSeatLayout()
       .then(setSeatLayout)
       .catch((e) => {
-        showToast(e.response?.data?.error?.message || e.response?.data?.error || "좌석 레이아웃을 불러오지 못했습니다.", "danger");
+        showToast(
+          e.response?.data?.error?.message ||
+            e.response?.data?.error ||
+            "좌석 레이아웃을 불러오지 못했습니다.",
+          "danger",
+        );
       });
   }, []);
 
@@ -284,98 +249,116 @@ function ViewStaySeatPage() {
   return (
     <Wrapper>
       <StayApplyContainer>
+        <UISectionHeader
+          size="Small"
+          leftIcon="chart"
+          title="열람실 좌석 배치도"
+          trailing={
+            <Legend aria-label="학년별 색상">
+              <span style={{ ["--legend" as string]: theme.Colors.Solid.Blue }}>1학년</span>
+              <span style={{ ["--legend" as string]: theme.Colors.Solid.Purple }}>2학년</span>
+              <span style={{ ["--legend" as string]: theme.Colors.Solid.Pink }}>3학년</span>
+            </Legend>
+          }
+        />
         {currentStay && (
-          <SeatBox ref={seatBoxRef}>
-            {seatLayout ? (() => {
-              const renderSection = (columns: { name: string; max_row: number }[]) => {
-                const grouped: { name: string; max_row: number }[][] = [];
-                for (let i = 0; i < columns.length; i += 2) {
-                  grouped.push(columns.slice(i, i + 2));
-                }
-                return grouped.map((group, idx) => (
-                  <div key={idx} style={{ marginBottom: "16px" }}>
-                    {group.map((col) => {
-                      const row = Array.from(
-                        { length: col.max_row },
-                        (_, i) => `${col.name}${i + 1}`,
-                      );
-                      return (
-                        <SeatRow key={col.name}>
-                          {row.map((seat, seatIdx) => {
-                            const taken = stayApplies?.find((sapply) => sapply.stay_seat === seat);
-                            return (
-                              <div
-                                id={seat}
-                                className={taken ? `taken-${taken.user.grade}` : "notTaken"}
-                                key={seat}
-                                style={{
-                                  marginRight:
-                                    (seatIdx + 1) % 9 === 0 && seatIdx !== row.length - 1
-                                      ? "20px"
-                                      : undefined,
-                                }}
-                              >
-                                {seat}
-                                <br />
-                                {taken
-                                  ? `${taken.user.grade}${taken.user.class}${("0" + taken.user.number).slice(-2)}`
-                                  : ""}
-                                <br />
-                                {taken ? `${taken.user.name.replace(/[0-9]/g, "")}` : ""}
-                                <br />
-                              </div>
-                            );
-                          })}
-                        </SeatRow>
-                      );
-                    })}
-                  </div>
-                ));
-              };
-              return (
-                <>
-                  {renderSection(seatLayout.left_columns)}
-                  <div style={{ height: "1px", background: "currentColor", opacity: 0.1, margin: "8px 0 16px" }} />
-                  <div style={{ paddingLeft: "calc(9 * (4.5dvw + 8px) + 20px)" }}>
-                    {renderSection(seatLayout.right_columns)}
-                  </div>
-                </>
-              );
-            })() : <div style={{ padding: "16px", textAlign: "center" }}>좌석 정보를 불러오는 중...</div>}
+          <SeatBox>
+            {seatLayout ? (
+              (() => {
+                const renderSection = (columns: { name: string; max_row: number }[]) => {
+                  const grouped: { name: string; max_row: number }[][] = [];
+                  for (let i = 0; i < columns.length; i += 2) {
+                    grouped.push(columns.slice(i, i + 2));
+                  }
+                  return grouped.map((group, idx) => (
+                    <div key={idx} style={{ marginBottom: "16px" }}>
+                      {group.map((col) => {
+                        const row = Array.from(
+                          { length: col.max_row },
+                          (_, i) => `${col.name}${i + 1}`,
+                        );
+                        return (
+                          <SeatRow key={col.name}>
+                            {row.map((seat, seatIdx) => {
+                              const taken = stayApplies?.find(
+                                (sapply) => sapply.stay_seat === seat,
+                              );
+                              return (
+                                <div
+                                  id={seat}
+                                  className={taken ? `taken-${taken.user.grade}` : "notTaken"}
+                                  key={seat}
+                                  style={{
+                                    marginRight:
+                                      (seatIdx + 1) % 9 === 0 && seatIdx !== row.length - 1
+                                        ? "20px"
+                                        : undefined,
+                                  }}
+                                >
+                                  {seat}
+                                  <br />
+                                  {taken
+                                    ? `${taken.user.grade}${taken.user.class}${("0" + taken.user.number).slice(-2)}`
+                                    : ""}
+                                  <br />
+                                  {taken ? `${taken.user.name.replace(/[0-9]/g, "")}` : ""}
+                                  <br />
+                                </div>
+                              );
+                            })}
+                          </SeatRow>
+                        );
+                      })}
+                    </div>
+                  ));
+                };
+                return (
+                  <>
+                    {renderSection(seatLayout.left_columns)}
+                    <SeatDivider />
+                    <div style={{ paddingLeft: "calc(9 * (4.5dvw + 8px) + 20px)" }}>
+                      {renderSection(seatLayout.right_columns)}
+                    </div>
+                  </>
+                );
+              })()
+            ) : (
+              <EmptyState>좌석 정보를 불러오는 중...</EmptyState>
+            )}
           </SeatBox>
         )}
       </StayApplyContainer>
       <ControllerContainer>
-        <FitContainer>
-          <Text>잔류 일정</Text>
-          <Select
-            style={{ height: "5dvh" }}
+        <Panel>
+          <UISectionHeader size="Small" leftIcon="calendar_month" title="잔류 일정" />
+          <UISelectField
+            aria-label="잔류 일정"
             value={currentStayIndex}
+            disabled={stayList === null}
             onChange={(e) => {
               close();
-              setCurrentStayIndex(parseInt(e.target.value));
+              setCurrentStayIndex(parseInt(e.target.value, 10));
             }}
+            options={
+              stayList?.map((apply, index) => ({
+                value: index,
+                label: `${apply.name} (${apply.stay_from} ~ ${apply.stay_to})`,
+              })) ?? [{ value: 0, label: "불러오는 중..." }]
+            }
+          />
+        </Panel>
+        <Panel>
+          <UISectionHeader size="Small" leftIcon="download" title="파일 내보내기" />
+          <UIButton
+            fullWidth
+            tone="Grayscale"
+            variant="Secondary"
+            leadingIcon="download"
+            onClick={downloadImage}
           >
-            {stayList !== null
-              ? stayList.map((apply) => {
-                  return (
-                    <option key={apply.id} value={stayList.indexOf(apply)}>
-                      <span>{`${apply.name}`}</span>{" "}
-                      <span
-                        style={{ color: "#888" }}
-                      >{`(${apply.stay_from} ~ ${apply.stay_to})`}</span>
-                    </option>
-                  );
-                })
-              : Loading()}
-          </Select>
-        </FitContainer>
-        <FitContainer>
-          <Text>파일 내보내기</Text>
-          <Button type={"primary"} style={{ height: "5dvh", padding: "0" }} onClick={downloadImage}>
-            내보내기
-          </Button>
-        </FitContainer>
+            좌석 배치도 이미지로 내보내기
+          </UIButton>
+        </Panel>
       </ControllerContainer>
     </Wrapper>
   );

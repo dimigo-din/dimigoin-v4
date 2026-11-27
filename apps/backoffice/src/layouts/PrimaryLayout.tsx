@@ -1,9 +1,12 @@
 import type { ReactNode } from "react";
 import { useState } from "react";
+import { useLocation } from "react-router-dom";
 import styled from "styled-components";
 import SideBar from "../components/SideBar.tsx";
+import { UIIconButton } from "../components/ui";
 import { ToastProvider } from "../providers/ToastProvider.tsx";
 import { mobile } from "../styles/media.ts";
+import { typo } from "../styles/mixins.ts";
 
 const Wrapper = styled.div`
   position: fixed;
@@ -12,8 +15,8 @@ const Wrapper = styled.div`
   flex-direction: row;
   justify-content: center;
   align-items: center;
-  gap: 32px;
-  padding: 58px;
+  gap: ${({ theme }) => theme.Component.Spacing[550]};
+  padding: ${({ theme }) => theme.Component.Spacing[550]};
 
   background-color: ${({ theme }) => theme.Colors.Background.Standard.Tertiary};
 
@@ -31,7 +34,7 @@ const ContentWrapper = styled.div`
   min-width: 0;
 
   background-color: ${({ theme }) => theme.Colors.Background.Standard.Primary};
-  border-radius: 12px;
+  border-radius: ${({ theme }) => theme.Component.Radius[400]};
 
   overflow: hidden;
   display: flex;
@@ -63,17 +66,10 @@ const TopBar = styled.div`
   }
 `;
 
-const HamburgerButton = styled.button`
+const HamburgerButton = styled(UIIconButton)`
   display: none;
   ${mobile} {
     display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 40px;
-    height: 40px;
-    border-radius: 8px;
-    background: ${({ theme }) => theme.Colors.Background.Standard.Secondary};
-    color: ${({ theme }) => theme.Colors.Content.Standard.Primary};
     z-index: 1;
   }
 `;
@@ -85,8 +81,8 @@ const TopBarTitle = styled.span`
     position: absolute;
     left: 50%;
     transform: translateX(-50%);
-    font-weight: 600;
     color: ${({ theme }) => theme.Colors.Content.Standard.Primary};
+    ${typo("Body", "strong")}
     pointer-events: none;
   }
 `;
@@ -95,8 +91,8 @@ const RightSpacer = styled.span`
   display: none;
   ${mobile} {
     display: inline-flex;
-    width: 40px;
-    height: 40px;
+    width: 36px;
+    height: 36px;
     z-index: 1;
   }
 `;
@@ -126,8 +122,28 @@ const Backdrop = styled.div<{ $visible: boolean }>`
   }
 `;
 
+/** 사이드바 없이 화면 전체를 쓰는 화면 (로그인 · 기상송 열기) */
+const FullScreen = styled.div`
+  position: fixed;
+  inset: 0;
+  overflow: auto;
+  background-color: ${({ theme }) => theme.Colors.Background.Standard.Primary};
+`;
+
+const isAuthFreePath = (pathname: string) =>
+  pathname.startsWith("/login") || pathname.startsWith("/openwakeup");
+
 function PrimaryLayout({ children }: { children: ReactNode }) {
   const [mobileOpen, setMobileOpen] = useState(false);
+  const { pathname } = useLocation();
+
+  if (isAuthFreePath(pathname)) {
+    return (
+      <ToastProvider>
+        <FullScreen>{children}</FullScreen>
+      </ToastProvider>
+    );
+  }
 
   return (
     <Wrapper>
@@ -144,9 +160,12 @@ function PrimaryLayout({ children }: { children: ReactNode }) {
 
         <ContentWrapper>
           <TopBar>
-            <HamburgerButton aria-label="Open sidebar" onClick={() => setMobileOpen(true)}>
-              ☰
-            </HamburgerButton>
+            <HamburgerButton
+              icon="format_align_justify"
+              tone="Grayscale"
+              aria-label="메뉴 열기"
+              onClick={() => setMobileOpen(true)}
+            />
             <TopBarTitle>디미고인</TopBarTitle>
             <RightSpacer aria-hidden="true" />
           </TopBar>

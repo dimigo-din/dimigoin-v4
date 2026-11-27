@@ -1,36 +1,32 @@
-import { type ComponentType, type SVGProps, useEffect, useMemo } from "react";
+import { useEffect, useMemo } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import styled from "styled-components";
 import { checkPermission, logout, ping } from "../api/auth.ts";
-import ArtistIcon from "../assets/icons/artist.svg?react";
 import Logo from "../assets/icons/dimigoin.svg?react";
-import HomeWorkIcon from "../assets/icons/home_work.svg?react";
-import LaundryIcon from "../assets/icons/laundry.svg?react";
-import LogoutIcon from "../assets/icons/logout.svg?react";
-import SchoolIcon from "../assets/icons/school.svg?react";
 import { mobile } from "../styles/media.ts";
+import { interaction, typo } from "../styles/mixins.ts";
+import { type IconName, UIButton, UIIcon, UIIconButton } from "./ui";
 
 type MenuItemType = { key: string; label: string };
-type SectionIcon = ComponentType<SVGProps<SVGSVGElement>>;
 
 type MenuSection = {
   title: string;
   key: string;
-  icon: SectionIcon;
+  icon: IconName;
   items: MenuItemType[];
 };
 
 const Wrapper = styled.aside<{ $mobileOpen: boolean }>`
   height: 100%;
   width: 100%;
-  padding: ${({ theme }) => `${theme.Component.Spacing[750]} ${theme.Component.Spacing[550]}`};
+  padding: ${({ theme }) => `${theme.Component.Spacing[700]} ${theme.Component.Spacing[400]}`};
 
   display: flex;
   flex-direction: column;
   gap: ${({ theme }) => theme.Component.Spacing[500]};
 
   background-color: ${({ theme }) => theme.Colors.Background.Standard.Primary};
-  border-radius: 12px;
+  border-radius: ${({ theme }) => theme.Component.Radius[400]};
   overflow: hidden;
 
   ${mobile} {
@@ -50,164 +46,120 @@ const Wrapper = styled.aside<{ $mobileOpen: boolean }>`
 const Header = styled.div`
   display: flex;
   flex-direction: column;
-  align-items: center;
   gap: ${({ theme }) => theme.Component.Spacing[300]};
 `;
 
 const Brand = styled.div`
-  width: 253px;
+  padding: 0 ${({ theme }) => theme.Component.Spacing[500]};
+
   > svg {
-    width: ${({ theme }) => theme.Component.Spacing[700]};
-    height: ${({ theme }) => theme.Component.Spacing[700]};
+    width: 32px;
+    height: 32px;
   }
 `;
 
 const UserBox = styled.div`
   width: 100%;
   display: flex;
-  align-items: start;
+  align-items: center;
   justify-content: space-between;
-  // 8 16 16 20
-  padding: ${({ theme }) => `${theme.Component.Spacing[200]} ${theme.Component.Spacing[400]} ${theme.Component.Spacing[400]} ${theme.Component.Spacing[500]}`};
+  gap: ${({ theme }) => theme.Component.Spacing[300]};
+  padding: ${({ theme }) =>
+    `${theme.Component.Spacing[200]} ${theme.Component.Spacing[400]} ${theme.Component.Spacing[400]} ${theme.Component.Spacing[500]}`};
 `;
 
 const UserRow = styled.div`
-  color: ${({ theme }) => theme.Colors.Content.Standard.Primary};
-
+  min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: ${({ theme }) => theme.Component.Spacing[50]};
 
   .role {
-    font-size: ${({ theme }) => theme.Font.Body.size};
     color: ${({ theme }) => theme.Colors.Content.Standard.Secondary};
-    line-height: ${({ theme }) => theme.Font.Body.lineHeight};
+    ${typo("Callout", "regular")}
   }
 
   .name {
-    font-size: ${({ theme }) => theme.Font.Title.size};
-    font-weight: ${({ theme }) => theme.Font.Headline.weight.strong};
-    line-height: ${({ theme }) => theme.Font.Title.lineHeight};
+    color: ${({ theme }) => theme.Colors.Content.Standard.Primary};
+    ${typo("Title", "strong")}
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 `;
 
-const LogoutButton = styled.button`
-  width: 24px;
-  height: 24px;
-  margin: auto 0px;
-  > svg {
-    width: 24px;
-    height: 24px;
-    flex: 0 0 auto;
-  }
-
-  path {
-    fill: currentColor;
-  }
-`;
-
-const CloseButton = styled.button`
+const CloseButton = styled(UIIconButton)`
   position: absolute;
-  top: 12px;
-  right: 12px;
-  width: 36px;
-  height: 36px;
-  border-radius: 8px;
-  color: ${({ theme }) => theme.Colors.Content.Standard.Primary};
-  background: ${({ theme }) => theme.Colors.Background.Standard.Secondary};
+  top: ${({ theme }) => theme.Component.Spacing[300]};
+  right: ${({ theme }) => theme.Component.Spacing[300]};
   display: none;
 
   ${mobile} {
     display: inline-flex;
-    align-items: center;
-    justify-content: center;
   }
 `;
 
 const MenuArea = styled.nav`
+  flex: 1 1 auto;
+  min-height: 0;
   overflow: auto;
   display: flex;
   flex-direction: column;
-  gap: 36px;
+  gap: ${({ theme }) => theme.Component.Spacing[550]};
 `;
 
 const MenuSection = styled.section`
   display: flex;
   flex-direction: column;
-  gap: ${({ theme }) => theme.Component.Spacing[300]};
-  padding: 0 16px;
+  gap: ${({ theme }) => theme.Component.Spacing[100]};
 `;
 
 const SectionTitle = styled.div<{ $selected: boolean }>`
-  width: 100%;
-  height: 40px;
-
   display: flex;
   align-items: center;
-  gap: 4px;
-  margin: 0;
-  padding: auto 16px;
-
-  color: ${({ theme, $selected }) => ($selected ? theme.Colors.Core.Brand.Primary : theme.Colors.Content.Standard.Tertiary)};
-  font-size: ${({ theme }) => theme.Font.Headline.size};
-  font-weight: ${({ theme, $selected }) => ($selected ? theme.Font.Headline.weight.regular : theme.Font.Headline.weight.weak)};
-  line-height: ${({ theme }) => theme.Font.Headline.lineHeight};
-
-  > svg {
-    width: 32px;
-    height: 32px;
-    flex: 0 0 auto;
-  }
-
-  path {
-    fill: currentColor;
-  }
+  gap: ${({ theme }) => theme.Component.Spacing[200]};
+  min-height: 40px;
+  padding: 0 ${({ theme }) => theme.Component.Spacing[400]};
+  color: ${({ theme, $selected }) =>
+    $selected ? theme.Colors.Core.Brand.Primary : theme.Colors.Content.Standard.Tertiary};
+  ${({ $selected }) => typo("Body", $selected ? "strong" : "regular")}
 `;
 
 const ItemList = styled.div`
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  padding: 0 ${({ theme }) => theme.Component.Spacing[700]};
+  gap: ${({ theme }) => theme.Component.Spacing[50]};
 `;
 
 const ItemButton = styled.button<{ $selected: boolean }>`
-  width: fit-content;
-  height: 32px;
-  border-radius: 8px;
-  padding: auto 20px;
+  width: 100%;
+  min-height: 40px;
+  padding: 0 ${({ theme }) => theme.Component.Spacing[400]} 0 48px;
+  border: 0;
+  border-radius: ${({ theme }) => theme.Component.Radius[300]};
   text-align: left;
-  color: ${({ theme, $selected }) => ($selected ? theme.Colors.Core.Brand.Primary : theme.Colors.Content.Standard.Quaternary)};
-  font-size: ${({ theme }) => theme.Font.Headline.size};
-  font-weight: ${({ theme, $selected }) => ($selected ? theme.Font.Headline.weight.regular : theme.Font.Headline.weight.weak)};
-  line-height: ${({ theme }) => theme.Font.Headline.lineHeight};
-
-  &:hover {
-    color: ${({ theme, $selected }) => ($selected ? theme.Colors.Core.Brand.Primary : theme.Colors.Content.Standard.Tertiary)};
-  }
+  cursor: pointer;
+  color: ${({ theme, $selected }) =>
+    $selected ? theme.Colors.Core.Brand.Primary : theme.Colors.Content.Standard.Secondary};
+  background-color: ${({ theme, $selected }) =>
+    $selected ? theme.Colors.Core.Brand.Tertiary : "transparent"};
+  ${({ $selected }) => typo("Callout", $selected ? "strong" : "regular")}
+  ${interaction()}
 `;
 
 const UtilityArea = styled.div`
-  margin-top: auto;
-  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: ${({ theme }) => theme.Component.Spacing[300]};
+  padding-top: ${({ theme }) => theme.Component.Spacing[400]};
   border-top: 1px solid ${({ theme }) => theme.Colors.Line.Divider};
 `;
 
-const UtilityButton = styled.button<{ $selected?: boolean }>`
-  width: 100%;
-  height: 40px;
-  border-radius: 10px;
-  text-align: left;
-  padding: 0 12px;
-  color: ${({ theme, $selected }) => ($selected ? theme.Colors.Content.Standard.Primary : theme.Colors.Content.Standard.Secondary)};
-  background: ${({ theme, $selected }) => ($selected ? theme.Colors.Background.Standard.Tertiary : "transparent")};
-`;
-
 const Footer = styled.p`
-  margin: 10px 0 0;
-  color: ${({ theme }) => theme.Colors.Content.Standard.Quaternary};
+  margin: 0;
   text-align: center;
-  font-size: ${({ theme }) => theme.Font.Caption.size};
+  color: ${({ theme }) => theme.Colors.Content.Standard.Quaternary};
+  ${typo("Caption", "weak")}
 `;
 
 function getSections(): MenuSection[] {
@@ -215,7 +167,7 @@ function getSections(): MenuSection[] {
     {
       title: "잔류",
       key: "stay-section",
-      icon: SchoolIcon,
+      icon: "school",
       items: [
         { key: "stay", label: "잔류 관리" },
         { key: "applystay", label: "잔류 신청 관리" },
@@ -225,7 +177,7 @@ function getSections(): MenuSection[] {
     {
       title: "금요귀가",
       key: "frigo-section",
-      icon: HomeWorkIcon,
+      icon: "home_work",
       items: [
         { key: "frigo", label: "금요귀가 관리" },
         { key: "applyfrigo", label: "금요귀가 신청 관리" },
@@ -234,7 +186,7 @@ function getSections(): MenuSection[] {
     {
       title: "세탁",
       key: "laundry-section",
-      icon: LaundryIcon,
+      icon: "laundry",
       items: [
         { key: "laundrytimeline", label: "세탁 시간표 관리" },
         { key: "laundrymachine", label: "세탁기 관리" },
@@ -244,13 +196,13 @@ function getSections(): MenuSection[] {
     {
       title: "기상곡",
       key: "wakeup-section",
-      icon: ArtistIcon,
+      icon: "artist",
       items: [{ key: "wakeup", label: "기상송 열람 및 관리" }],
     },
     {
       title: "시설 관리",
       key: "facility-section",
-      icon: SchoolIcon,
+      icon: "apartment",
       items: [{ key: "facility", label: "시설 제보 관리" }],
     },
   ];
@@ -259,7 +211,7 @@ function getSections(): MenuSection[] {
     {
       title: "디넌",
       key: "dienen-section",
-      icon: ArtistIcon,
+      icon: "schedule",
       items: [
         { key: "dienen_time", label: "급식 시간 조회" },
         // { key: "dienen_edittime", label: "급식 시간 관리" },
@@ -315,9 +267,13 @@ export default function SideBar({
 
   return (
     <Wrapper $mobileOpen={mobileOpen}>
-      <CloseButton aria-label="Close sidebar" onClick={() => onClose?.()}>
-        ✕
-      </CloseButton>
+      <CloseButton
+        icon="close"
+        tone="Grayscale"
+        size="Medium"
+        aria-label="사이드바 닫기"
+        onClick={() => onClose?.()}
+      />
 
       <Header>
         <Brand>
@@ -328,29 +284,27 @@ export default function SideBar({
             <span className="role">{teacherRole}</span>
             <span className="name">{name ?? "-"}</span>
           </UserRow>
-          <LogoutButton
-            type="button"
+          <UIIconButton
+            icon="logout"
+            tone="Badged"
             aria-label="로그아웃"
             onClick={() => {
               logout();
               navigate("/login");
               onNavigate?.();
             }}
-          >
-            <LogoutIcon aria-hidden="true" focusable="false" />
-          </LogoutButton>
+          />
         </UserBox>
       </Header>
 
       <MenuArea>
         {menuList.map((menu) => {
-          const Icon = menu.icon;
           const sectionSelected = menu.items.some((item) => pathname.startsWith(`/${item.key}`));
 
           return (
             <MenuSection key={menu.key}>
               <SectionTitle $selected={sectionSelected}>
-                <Icon aria-hidden="true" focusable="false" />
+                <UIIcon name={menu.icon} />
                 {menu.title}
               </SectionTitle>
               <ItemList>
@@ -379,16 +333,19 @@ export default function SideBar({
 
       <UtilityArea>
         {hasManagePermission ? (
-          <UtilityButton
-            type="button"
-            $selected={pathname.startsWith("/studentinfo")}
+          <UIButton
+            size="Medium"
+            tone="Grayscale"
+            variant={pathname.startsWith("/studentinfo") ? "Primary" : "Secondary"}
+            leadingIcon="person_add"
+            fullWidth
             onClick={() => {
               navigate("/studentinfo");
               onNavigate?.();
             }}
           >
             학생정보 등록
-          </UtilityButton>
+          </UIButton>
         ) : null}
         <Footer>© 2026 DIMIGOIN Backoffice</Footer>
       </UtilityArea>
