@@ -68,9 +68,12 @@ export class CreateStaySeatPresetRangeDTO {
   target: StaySeatTargets;
 
   @ApiProperty()
-  @Matches(/^([A-L][1-9]|[A-L]1[0-8]|[M-N][1-7]):([A-L][1-9]|[A-L]1[0-8]|[M-N][1-7])$/, {
-    each: true,
-  })
+  @Matches(
+    /^([A-L][1-9]|[A-L]1[0-8]|[M-N][1-7]|[O-T][1-9]|U[1-5]):([A-L][1-9]|[A-L]1[0-8]|[M-N][1-7]|[O-T][1-9]|U[1-5])$/,
+    {
+      each: true,
+    },
+  )
   ranges: string[];
 }
 
