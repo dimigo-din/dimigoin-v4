@@ -9,14 +9,19 @@ export type StayPresetListItem = {
   name: string;
 };
 
+export type StaySeatTarget = "1_male" | "1_female" | "2_male" | "2_female" | "3_male" | "3_female";
+
 export type StayPreset = {
   name: string;
   only_readingRoom: boolean;
-  stay_stay: {
-    id: string;
-    target: "1_male" | "1_female" | "2_male" | "2_female" | "3_male" | "3_females";
-    range: string;
-  }[];
+  mappings: { target: StaySeatTarget; ranges: string[] }[];
+};
+
+export type StayPresetDetail = {
+  id: string;
+  name: string;
+  only_reading_room: boolean;
+  stay_seat_preset_range: { id: string; target: StaySeatTarget; range: string }[];
 };
 
 export type StayScheduleListItem = {
@@ -153,21 +158,21 @@ export async function getStayPresetList(): Promise<StayPresetListItem[]> {
   return (await client.get("/manage/stay/seat/preset/list")).data;
 }
 
-export async function getStayPreset(id: string): Promise<StayPreset & { id: string }> {
+export async function getStayPreset(id: string): Promise<StayPresetDetail> {
   return (await client.get("/manage/stay/seat/preset?id=" + id)).data;
 }
 
-export async function createStayPreset(payload: StayPreset): Promise<StayPreset & { id: string }> {
+export async function createStayPreset(payload: StayPreset): Promise<StayPresetDetail> {
   return (await client.post("/manage/stay/seat/preset", payload)).data;
 }
 
 export async function updateStayPreset(
   payload: StayPreset & { id: string },
-): Promise<StayPreset & { id: string }> {
+): Promise<StayPresetDetail> {
   return (await client.patch("/manage/stay/seat/preset", payload)).data;
 }
 
-export async function deleteStayPreset(id: string): Promise<StayPreset & { id: string }> {
+export async function deleteStayPreset(id: string): Promise<StayPresetDetail> {
   return (await client.delete("/manage/stay/seat/preset?id=" + id)).data;
 }
 

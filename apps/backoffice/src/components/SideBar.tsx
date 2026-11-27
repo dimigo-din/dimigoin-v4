@@ -172,6 +172,7 @@ function getSections(): MenuSection[] {
         { key: "stay", label: "잔류 관리" },
         { key: "applystay", label: "잔류 신청 관리" },
         { key: "viewstayseat", label: "열람실 좌석" },
+        { key: "seatpreset", label: "열람실 좌석 배치 관리" },
       ],
     },
     {
