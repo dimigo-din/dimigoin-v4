@@ -10,7 +10,7 @@ import {
 } from "../../api/stay.ts";
 import Loading from "../../components/Loading.tsx";
 import UnsavedChangesBar from "../../components/UnsavedChangesBar.tsx";
-import { UIBadge, UIChip, UISelect } from "../../components/ui";
+import { UIBadge, UIChip } from "../../components/ui";
 import { useToast } from "../../providers/ToastProvider.tsx";
 import { getErrorMessage } from "../../utils/error.ts";
 import {
@@ -18,9 +18,14 @@ import {
   CardHint,
   CardRow,
   CardTitle,
+  DAY_OPTIONS,
+  DaySelect,
+  DayTime,
   FormArea,
   GradeLabel,
   GradeRow,
+  HOUR_OPTIONS,
+  HourSelect,
   NameInput,
   PresetSelect,
   RangeLabel,
@@ -57,12 +62,6 @@ export const scheduleSummary = (
     .join("·");
   return outing ? `${range} · 외출 ${outing}` : range;
 };
-
-const DAY_OPTIONS = WEEK_ORDER.map((d) => ({ label: `${DAY_NAMES[d]}요일`, value: String(d) }));
-const HOUR_OPTIONS = Array.from({ length: 24 }, (_, h) => ({
-  label: `${String(h).padStart(2, "0")}:00`,
-  value: String(h),
-}));
 
 // ─── 폼 ───────────────────────────────────────────────────────────────────────
 
@@ -147,22 +146,6 @@ const toPayload = (form: ScheduleForm): StaySchedule => ({
     apply_end_hour: Number(form.periods[g].endHour),
   })),
 });
-
-/** 요일 + 시각 + "부터/까지" 를 한 묶음으로 (줄바꿈 시 함께 이동) */
-const DayTime = styled.span`
-  display: inline-flex;
-  align-items: center;
-  flex-wrap: nowrap;
-  gap: ${({ theme }) => theme.Component.Spacing[200]};
-`;
-
-const DaySelect = styled(UISelect)`
-  width: 130px;
-`;
-
-const HourSelect = styled(UISelect)`
-  width: 120px;
-`;
 
 const ChipRow = styled.div`
   display: flex;

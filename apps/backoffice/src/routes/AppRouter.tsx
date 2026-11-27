@@ -12,6 +12,7 @@ const ViewStaySeatPage = lazy(() => import("../pages/viewstayseat/ViewStaySeatPa
 const SeatPresetPage = lazy(() => import("../pages/seatpreset/SeatPresetPage.tsx"));
 const WakeupPage = lazy(() => import("../pages/wakeup/WakeupPage.tsx"));
 const FrigoPage = lazy(() => import("../pages/frigo/FrigoPage.tsx"));
+const FrigoPeriodPage = lazy(() => import("../pages/frigo/FrigoPeriodPage.tsx"));
 const OpenWakeup = lazy(() => import("../pages/wakeup/OpenWakeup.tsx"));
 const LaundryTimelinePage = lazy(() => import("../pages/laundry/LaundryTimelinePage.tsx"));
 const LaundryApplyPage = lazy(() => import("../pages/laundry/LaundryApplyPage.tsx"));
@@ -32,6 +33,7 @@ const AppRouter = () => {
         <Route path="/viewstayseat" element={<ViewStaySeatPage />} />
         <Route path="/seatpreset" element={<SeatPresetPage />} />
         <Route path="/wakeup" element={<WakeupPage />} />
+        <Route path="/frigo" element={<FrigoPeriodPage />} />
         <Route path="/applyfrigo" element={<FrigoPage />} />
         <Route path="/openwakeup" element={<OpenWakeup />} />
         <Route path="/laundrytimeline" element={<LaundryTimelinePage />} />

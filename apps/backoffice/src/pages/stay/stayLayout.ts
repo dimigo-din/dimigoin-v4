@@ -102,6 +102,33 @@ export const GradeLabel = styled(RangeLabel)`
   text-align: right;
 `;
 
+/** 요일 선택 옵션 (월~일 순, 값은 일요일=0) */
+export const DAY_OPTIONS = ["1", "2", "3", "4", "5", "6", "0"].map((d) => ({
+  label: `${"일월화수목금토"[Number(d)]}요일`,
+  value: d,
+}));
+
+export const HOUR_OPTIONS = Array.from({ length: 24 }, (_, h) => ({
+  label: `${String(h).padStart(2, "0")}:00`,
+  value: String(h),
+}));
+
+/** 요일 + 시각 + "부터/까지" 를 한 묶음으로 (줄바꿈 시 함께 이동) */
+export const DayTime = styled.span`
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: nowrap;
+  gap: ${({ theme }) => theme.Component.Spacing[200]};
+`;
+
+export const DaySelect = styled(UISelect)`
+  width: 130px;
+`;
+
+export const HourSelect = styled(UISelect)`
+  width: 120px;
+`;
+
 export const NameInput = styled(UIInput)`
   flex: 0 1 320px;
 `;
