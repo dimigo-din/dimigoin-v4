@@ -1,5 +1,6 @@
 import { lazy, Suspense } from "react";
 import { Route, Routes } from "react-router-dom";
+import { checkPermission } from "../api/auth.ts";
 import Loading from "../components/Loading.tsx";
 import StudentInfoPage from "../pages/studentinfo/StudentInfo.tsx";
 
@@ -12,6 +13,7 @@ const ViewStaySeatPage = lazy(() => import("../pages/viewstayseat/ViewStaySeatPa
 const SeatPresetPage = lazy(() => import("../pages/seatpreset/SeatPresetPage.tsx"));
 const WakeupPage = lazy(() => import("../pages/wakeup/WakeupPage.tsx"));
 const FrigoPage = lazy(() => import("../pages/frigo/FrigoPage.tsx"));
+const UserManagePage = lazy(() => import("../pages/user/UserManagePage.tsx"));
 const FrigoPeriodPage = lazy(() => import("../pages/frigo/FrigoPeriodPage.tsx"));
 const OpenWakeup = lazy(() => import("../pages/wakeup/OpenWakeup.tsx"));
 const LaundryTimelinePage = lazy(() => import("../pages/laundry/LaundryTimelinePage.tsx"));
@@ -42,6 +44,10 @@ const AppRouter = () => {
         <Route path="/dienen_edittime" element={<DienenManageTimePage />} />
         <Route path="/dienen_delaytime" element={<DienenDelayTimePage />} />
         <Route path="/facility" element={<FacilityPage />} />
+        <Route
+          path="/user"
+          element={checkPermission("manage_permission") ? <UserManagePage /> : <EmptyPage />}
+        />
         <Route path="/studentinfo" element={<StudentInfoPage />} />
         {import.meta.env.DEV && <Route path="/uikit" element={<UiKitPage />} />}
         <Route path="*" element={<EmptyPage />} />

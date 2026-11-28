@@ -1,22 +1,72 @@
 import type { ReactNode } from "react";
-import styled from "styled-components";
+import styled, { css } from "styled-components";
 import { typo } from "../styles/mixins.ts";
 import { UIButton } from "./ui";
 
-const Bar = styled.div`
+/** 나타나기 · 사라지기 시간 (ms) */
+const ENTER_MS = 320;
+const EXIT_MS = 200;
+
+const Bar = styled.div<{ $shown: boolean }>`
   position: sticky;
   bottom: 0;
   z-index: 2;
   margin-top: auto;
-  padding: ${({ theme }) => `${theme.Component.Spacing[300]} 0 ${theme.Component.Spacing[500]}`};
-  background: linear-gradient(
-    to bottom,
-    transparent,
-    ${({ theme }) => theme.Colors.Background.Standard.Secondary} 24px
-  );
+  /* 그림자가 잘리지 않도록 좌우로 여유를 두고, 그만큼 바깥으로 넓힘 */
+  margin-inline: -${({ theme }) => theme.Component.Spacing[400]};
+  padding: ${({ theme }) =>
+    `${theme.Component.Spacing[300]} ${theme.Component.Spacing[400]} ${theme.Component.Spacing[500]}`};
+  pointer-events: none;
+  /* 아래로 숨어 있는 바가 스크롤 영역을 늘리지 않도록 바 영역 밖은 잘라냄 */
+  overflow: hidden;
+  overflow: clip;
+
+  /* 바 뒤로 내용이 비치지 않도록 깔리는 그라데이션. 바와 함께 서서히 나타남 */
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(
+      to bottom,
+      transparent,
+      ${({ theme }) => theme.Colors.Background.Standard.Secondary} 24px
+    );
+    opacity: ${({ $shown }) => ($shown ? 1 : 0)};
+    transition: opacity ${({ $shown }) => ($shown ? ENTER_MS : EXIT_MS)}ms ease;
+  }
 `;
 
-const Inner = styled.div`
+const Inner = styled.div<{ $shown: boolean }>`
+  pointer-events: auto;
+  will-change: transform, opacity;
+  ${({ $shown }) =>
+    $shown
+      ? css`
+          transform: translateY(0) scale(1);
+          opacity: 1;
+          /* 살짝 튕기며 올라옴 */
+          transition:
+            transform ${ENTER_MS}ms cubic-bezier(0.34, 1.4, 0.64, 1),
+            opacity ${ENTER_MS * 0.6}ms ease-out;
+        `
+      : css`
+          transform: translateY(calc(100% + 40px)) scale(0.98);
+          opacity: 0;
+          /* 숨어 있는 동안에는 클릭 · 포커스되지 않게 (사라지는 애니메이션이 끝난 뒤 숨김) */
+          pointer-events: none;
+          visibility: hidden;
+          transition:
+            transform ${EXIT_MS}ms cubic-bezier(0.4, 0, 1, 1),
+            opacity ${EXIT_MS}ms ease-in,
+            visibility 0s linear ${EXIT_MS}ms;
+        `}
+
+  @media (prefers-reduced-motion: reduce) {
+    transform: none;
+    transition: opacity 120ms linear;
+  }
+
   display: flex;
   align-items: center;
   gap: ${({ theme }) => theme.Component.Spacing[300]};
@@ -36,7 +86,7 @@ const Inner = styled.div`
 `;
 
 interface UnsavedChangesBarProps {
-  /** 표시 여부. false 면 자리만 차지하지 않고 사라집니다. */
+  /** 표시 여부. 숨겨도 자리는 유지해 나타날 때 레이아웃이 밀리지 않습니다. */
   visible: boolean;
   message: ReactNode;
   revertLabel?: string;
@@ -59,25 +109,24 @@ export default function UnsavedChangesBar({
   onRevert,
   onSave,
 }: UnsavedChangesBarProps) {
+  // 항상 렌더링해 두고 visible 로 나타나기/사라지기만 전환 (자리 유지 → 스크롤바 흔들림 없음)
   return (
-    <Bar>
-      {visible ? (
-        <Inner role="status">
-          <span>{message}</span>
-          <UIButton
-            size="Small"
-            tone="Grayscale"
-            variant="Secondary"
-            onClick={onRevert}
-            disabled={saving}
-          >
-            {revertLabel}
-          </UIButton>
-          <UIButton size="Small" leadingIcon="check" onClick={onSave} disabled={saving}>
-            {saveLabel}
-          </UIButton>
-        </Inner>
-      ) : null}
+    <Bar $shown={visible}>
+      <Inner role="status" $shown={visible} aria-hidden={!visible || undefined}>
+        <span>{message}</span>
+        <UIButton
+          size="Small"
+          tone="Grayscale"
+          variant="Secondary"
+          onClick={onRevert}
+          disabled={saving}
+        >
+          {revertLabel}
+        </UIButton>
+        <UIButton size="Small" leadingIcon="check" onClick={onSave} disabled={saving}>
+          {saveLabel}
+        </UIButton>
+      </Inner>
     </Bar>
   );
 }

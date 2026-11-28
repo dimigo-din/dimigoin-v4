@@ -221,12 +221,24 @@ function getSections(): MenuSection[] {
     },
   ];
 
+  /** 관리자 전용 (선생님 권한만으로는 보이지 않음) */
+  const sections_admin: MenuSection[] = [
+    {
+      title: "관리자",
+      key: "admin-section",
+      icon: "group",
+      items: [{ key: "user", label: "유저 관리" }],
+    },
+  ];
+
   const hasManagePermission = checkPermission("teacher");
   const hasDienenPermission = checkPermission("dienen");
+  const isAdmin = checkPermission("manage_permission");
 
   const sections: MenuSection[] = [];
   if (hasManagePermission) sections.push(...sections_teacher);
   if (hasDienenPermission) sections.push(...sections_dienen);
+  if (isAdmin) sections.push(...sections_admin);
   return sections;
 }
 
