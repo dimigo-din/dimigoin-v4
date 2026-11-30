@@ -18,6 +18,7 @@ import {
   List,
   ListArea,
   ListRow,
+  RowButton,
   TitleBar,
   TitleText,
 } from "../stay/stayLayout.ts";
@@ -180,8 +181,8 @@ function SeatPresetPage() {
                   onKeyDown={activateOnKey(() => select(preset.id))}
                 >
                   <span>{preset.name}</span>
-                  <UIButton
-                    size="Small"
+                  <RowButton
+                    size="Medium"
                     tone="Negative"
                     variant="Secondary"
                     onClick={(e) => {
@@ -190,7 +191,7 @@ function SeatPresetPage() {
                     }}
                   >
                     삭제
-                  </UIButton>
+                  </RowButton>
                 </ListRow>
               ))
             )}

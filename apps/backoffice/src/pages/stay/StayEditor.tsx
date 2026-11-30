@@ -11,7 +11,7 @@ import {
 } from "../../api/stay.ts";
 import Loading from "../../components/Loading.tsx";
 import UnsavedChangesBar from "../../components/UnsavedChangesBar.tsx";
-import { type BadgeTone, UIBadge, UIInput } from "../../components/ui";
+import { type BadgeTone, UIInput } from "../../components/ui";
 import { useToast } from "../../providers/ToastProvider.tsx";
 import { getErrorMessage } from "../../utils/error.ts";
 import { formatDateRange, getStayStatus, type StayStatus } from "../../utils/stayStatus.ts";
@@ -26,6 +26,7 @@ import {
   PresetSelect,
   RangeLabel,
   RangeRow,
+  RowBadge,
   TitleBar,
   TitleText,
 } from "./stayLayout.ts";
@@ -234,7 +235,7 @@ export default function StayEditor({
               : "잔류 일정을 불러오는 중..."}
         </TitleText>
         {status && !isNew ? (
-          <UIBadge tone={stayStatusTone[status.color]}>{status.label}</UIBadge>
+          <RowBadge tone={stayStatusTone[status.color]}>{status.label}</RowBadge>
         ) : null}
       </TitleBar>
 

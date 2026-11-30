@@ -1,5 +1,5 @@
 import styled from "styled-components";
-import { UIInput, UISelect } from "../../components/ui";
+import { UIBadge, UIButton, UIInput, UISelect } from "../../components/ui";
 import { interaction, typo } from "../../styles/mixins.ts";
 
 /** 잔류 관리 화면 공통 스타일 (편집기 · 목록) */
@@ -67,13 +67,13 @@ export const CardRow = styled(Card)`
 export const CardTitle = styled.h3`
   margin: 0;
   color: ${({ theme }) => theme.Colors.Content.Standard.Primary};
-  ${typo("Callout", "strong")}
+  ${typo("Body", "strong")}
 `;
 
 export const CardHint = styled.p`
   margin: 0;
   color: ${({ theme }) => theme.Colors.Content.Standard.Tertiary};
-  ${typo("Footnote", "weak")}
+  ${typo("Callout", "weak")}
 `;
 
 export const RangeRow = styled.div`
@@ -86,7 +86,7 @@ export const RangeRow = styled.div`
 export const RangeLabel = styled.span`
   flex-shrink: 0;
   color: ${({ theme }) => theme.Colors.Content.Standard.Secondary};
-  ${typo("Callout", "regular")}
+  ${typo("Body", "regular")}
 `;
 
 /** 학년별 행. 행 사이에 얇은 구분선 */
@@ -180,7 +180,7 @@ export const ListRow = styled.div<{ $selected: boolean }>`
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
-    ${typo("Callout", "regular")}
+    ${typo("Body", "regular")}
   }
 `;
 
@@ -191,3 +191,24 @@ export const activateOnKey = (action: () => void) => (e: React.KeyboardEvent<HTM
     action();
   }
 };
+
+/**
+ * 목록 줄 · 제목 바 안의 상태 표시. Figma 화면은 Body/Strong(16px) 버튼 모양 칩을 씁니다.
+ * (Badge atom 의 Large 는 12px 이라 화면 디자인보다 작음)
+ */
+export const RowBadge = styled(UIBadge)`
+  min-width: 80px;
+  min-height: 40px;
+  padding: ${({ theme }) => `${theme.Component.Spacing[200]} ${theme.Component.Spacing[300]}`};
+  border-radius: ${({ theme }) => theme.Component.Radius[300]};
+  ${typo("Body", "strong")}
+`;
+
+/** 목록 줄 안의 버튼 (삭제 등). Figma 화면: 높이 40 · Body/Strong */
+export const RowButton = styled(UIButton)`
+  min-width: 80px;
+  height: 40px;
+  padding: ${({ theme }) => `${theme.Component.Spacing[200]} ${theme.Component.Spacing[300]}`};
+  border-radius: ${({ theme }) => theme.Component.Radius[300]};
+  ${typo("Body", "strong")}
+`;

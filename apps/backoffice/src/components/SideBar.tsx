@@ -76,7 +76,7 @@ const UserRow = styled.div`
 
   .role {
     color: ${({ theme }) => theme.Colors.Content.Standard.Secondary};
-    ${typo("Callout", "regular")}
+    ${typo("Body", "regular")}
   }
 
   .name {
@@ -105,24 +105,25 @@ const MenuArea = styled.nav`
   overflow: auto;
   display: flex;
   flex-direction: column;
-  gap: ${({ theme }) => theme.Component.Spacing[550]};
+  gap: ${({ theme }) => theme.Component.Spacing[750]};
 `;
 
 const MenuSection = styled.section`
   display: flex;
   flex-direction: column;
-  gap: ${({ theme }) => theme.Component.Spacing[100]};
+  gap: ${({ theme }) => theme.Component.Spacing[200]};
 `;
 
 const SectionTitle = styled.div<{ $selected: boolean }>`
   display: flex;
   align-items: center;
-  gap: ${({ theme }) => theme.Component.Spacing[200]};
+  /* Figma GNB: 아이콘 32 · 간격 4 · 20px */
+  gap: ${({ theme }) => theme.Component.Spacing[100]};
   min-height: 40px;
   padding: 0 ${({ theme }) => theme.Component.Spacing[400]};
   color: ${({ theme, $selected }) =>
     $selected ? theme.Colors.Core.Brand.Primary : theme.Colors.Content.Standard.Tertiary};
-  ${({ $selected }) => typo("Body", $selected ? "strong" : "regular")}
+  ${({ $selected }) => typo("Headline", $selected ? "strong" : "regular")}
 `;
 
 const ItemList = styled.div`
@@ -133,8 +134,9 @@ const ItemList = styled.div`
 
 const ItemButton = styled.button<{ $selected: boolean }>`
   width: 100%;
-  min-height: 40px;
-  padding: 0 ${({ theme }) => theme.Component.Spacing[400]} 0 48px;
+  min-height: 44px;
+  /* 섹션 제목 글자와 같은 위치에서 시작 (16 + 아이콘 32 + 간격 4) */
+  padding: 0 ${({ theme }) => theme.Component.Spacing[400]} 0 52px;
   border: 0;
   border-radius: ${({ theme }) => theme.Component.Radius[300]};
   text-align: left;
@@ -143,7 +145,7 @@ const ItemButton = styled.button<{ $selected: boolean }>`
     $selected ? theme.Colors.Core.Brand.Primary : theme.Colors.Content.Standard.Secondary};
   background-color: ${({ theme, $selected }) =>
     $selected ? theme.Colors.Core.Brand.Tertiary : "transparent"};
-  ${({ $selected }) => typo("Callout", $selected ? "strong" : "regular")}
+  ${({ $selected }) => typo("Headline", $selected ? "strong" : "regular")}
   ${interaction()}
 `;
 
@@ -317,7 +319,7 @@ export default function SideBar({
           return (
             <MenuSection key={menu.key}>
               <SectionTitle $selected={sectionSelected}>
-                <UIIcon name={menu.icon} />
+                <UIIcon name={menu.icon} size={32} />
                 {menu.title}
               </SectionTitle>
               <ItemList>

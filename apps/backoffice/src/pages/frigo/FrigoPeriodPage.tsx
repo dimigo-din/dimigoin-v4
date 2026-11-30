@@ -8,7 +8,7 @@ import {
 } from "../../api/frigo.ts";
 import Loading from "../../components/Loading.tsx";
 import UnsavedChangesBar from "../../components/UnsavedChangesBar.tsx";
-import { UIBadge, UITextButton } from "../../components/ui";
+import { UITextButton } from "../../components/ui";
 import { useToast } from "../../providers/ToastProvider.tsx";
 import { getErrorMessage } from "../../utils/error.ts";
 import {
@@ -24,6 +24,7 @@ import {
   HOUR_OPTIONS,
   HourSelect,
   RangeLabel,
+  RowBadge,
   TitleBar,
   TitleText,
 } from "../stay/stayLayout.ts";
@@ -216,10 +217,10 @@ function FrigoPeriodPage() {
                     </DayTime>
                     <RowEnd>
                       {isEmpty(p) ? (
-                        <UIBadge tone="Grayscale">신청 불가</UIBadge>
+                        <RowBadge tone="Grayscale">신청 불가</RowBadge>
                       ) : (
                         <UITextButton
-                          size="Small"
+                          size="Large"
                           tone="Negative"
                           onClick={() => setForm((f) => ({ ...f, [grade]: emptyPeriod() }))}
                         >

@@ -10,7 +10,7 @@ import {
 } from "../../api/stay.ts";
 import Loading from "../../components/Loading.tsx";
 import UnsavedChangesBar from "../../components/UnsavedChangesBar.tsx";
-import { UIBadge, UIControl, UITextButton } from "../../components/ui";
+import { UIControl, UITextButton } from "../../components/ui";
 import { useToast } from "../../providers/ToastProvider.tsx";
 import { interaction, typo } from "../../styles/mixins.ts";
 import { getErrorMessage } from "../../utils/error.ts";
@@ -29,6 +29,7 @@ import {
   CardTitle,
   FormArea,
   NameInput,
+  RowBadge,
   TitleBar,
   TitleText,
 } from "../stay/stayLayout.ts";
@@ -104,7 +105,7 @@ const ZoneButton = styled.button<{ $fg: string; $bg: string; $active: boolean }>
     display: inline-flex;
     align-items: center;
     gap: ${({ theme }) => theme.Component.Spacing[150]};
-    ${typo("Callout", "strong")}
+    ${typo("Body", "strong")}
   }
 
   > strong::before {
@@ -505,9 +506,9 @@ export default function SeatPresetEditor({
     <>
       <TitleBar>
         <TitleText>{isNew ? "새로운 좌석 배치 추가하기" : name || "좌석 배치"}</TitleText>
-        <UIBadge tone={onlyReadingRoom ? "Accent" : "Grayscale"}>
+        <RowBadge tone={onlyReadingRoom ? "Accent" : "Grayscale"}>
           {onlyReadingRoom ? "열람실 신청만 허용" : "열람실 외 신청 허용"}
-        </UIBadge>
+        </RowBadge>
       </TitleBar>
 
       <FormArea aria-label="좌석 배치 편집">
@@ -574,7 +575,7 @@ export default function SeatPresetEditor({
                 </code>
                 {zones[activeZone].size > 0 ? (
                   <UITextButton
-                    size="Small"
+                    size="Large"
                     tone="Negative"
                     onClick={() => setZones((z) => ({ ...z, [activeZone]: new Set() }))}
                   >

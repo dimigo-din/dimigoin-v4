@@ -3,6 +3,14 @@ import styled, { css } from "styled-components";
 import { typo } from "../styles/mixins.ts";
 import { UIButton } from "./ui";
 
+/** Figma 화면의 바 안 버튼: 높이 40 · Body/Strong */
+const BarButton = styled(UIButton)`
+  height: 40px;
+  padding: ${({ theme }) => `${theme.Component.Spacing[200]} ${theme.Component.Spacing[300]}`};
+  border-radius: ${({ theme }) => theme.Component.Radius[300]};
+  ${typo("Body", "strong")}
+`;
+
 /** 나타나기 · 사라지기 시간 (ms) */
 const ENTER_MS = 320;
 const EXIT_MS = 200;
@@ -77,7 +85,7 @@ const Inner = styled.div<{ $shown: boolean }>`
   background-color: ${({ theme }) => theme.Colors.Components.Fill.Standard.Primary};
   box-shadow: ${({ theme }) => theme.Component.Shadow.floating};
   color: ${({ theme }) => theme.Colors.Content.Standard.Primary};
-  ${typo("Callout", "regular")}
+  ${typo("Body", "regular")}
 
   > span {
     flex: 1 1 auto;
@@ -114,18 +122,18 @@ export default function UnsavedChangesBar({
     <Bar $shown={visible}>
       <Inner role="status" $shown={visible} aria-hidden={!visible || undefined}>
         <span>{message}</span>
-        <UIButton
-          size="Small"
+        <BarButton
+          size="Medium"
           tone="Grayscale"
           variant="Secondary"
           onClick={onRevert}
           disabled={saving}
         >
           {revertLabel}
-        </UIButton>
-        <UIButton size="Small" leadingIcon="check" onClick={onSave} disabled={saving}>
+        </BarButton>
+        <BarButton size="Medium" leadingIcon="check" onClick={onSave} disabled={saving}>
           {saveLabel}
-        </UIButton>
+        </BarButton>
       </Inner>
     </Bar>
   );

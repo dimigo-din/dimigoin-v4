@@ -90,6 +90,18 @@ const NativeInput = styled.input`
   &[type="number"]::-webkit-outer-spin-button {
     opacity: 1;
   }
+
+  /* type="search" 의 브라우저 기본 지우기(×) 버튼 숨김. 지우기는 onClear 버튼으로 통일 */
+  &[type="search"]::-webkit-search-cancel-button,
+  &[type="search"]::-webkit-search-decoration {
+    -webkit-appearance: none;
+    appearance: none;
+    display: none;
+  }
+
+  &::-ms-clear {
+    display: none;
+  }
 `;
 
 const NativeSelect = styled.select`

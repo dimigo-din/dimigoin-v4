@@ -13,7 +13,6 @@ import UnsavedChangesBar from "../../components/UnsavedChangesBar.tsx";
 import {
   type BadgeTone,
   UIAvatar,
-  UIBadge,
   UIControl,
   UIIcon,
   UIInput,
@@ -32,6 +31,7 @@ import {
   List,
   ListArea,
   ListRow,
+  RowBadge,
   TitleBar,
   TitleText,
 } from "../stay/stayLayout.ts";
@@ -145,12 +145,12 @@ const UserText = styled.div`
 
   > strong {
     color: ${({ theme }) => theme.Colors.Content.Standard.Primary};
-    ${typo("Callout", "strong")}
+    ${typo("Body", "strong")}
   }
 
   > small {
     color: ${({ theme }) => theme.Colors.Content.Standard.Tertiary};
-    ${typo("Footnote", "regular")}
+    ${typo("Body", "regular")}
   }
 `;
 
@@ -274,7 +274,9 @@ function UserManagePage() {
     <Wrapper>
       <Column>
         <TitleBar>
-          <TitleText>{selected ? `${selected.name} 사용자 정보` : "사용자를 선택해주세요"}</TitleText>
+          <TitleText>
+            {selected ? `${selected.name} 사용자 정보` : "사용자를 선택해주세요"}
+          </TitleText>
         </TitleBar>
         <FormArea aria-label="권한 편집">
           {selected ? (
@@ -374,9 +376,9 @@ function UserManagePage() {
                     {granted.length > 0 ? (
                       <Badges>
                         {PERMISSION_ORDER.filter((p) => granted.includes(p)).map((p) => (
-                          <UIBadge key={p} tone={PERMISSION_INFO[p].tone}>
+                          <RowBadge key={p} tone={PERMISSION_INFO[p].tone}>
                             {PERMISSION_INFO[p].label}
-                          </UIBadge>
+                          </RowBadge>
                         ))}
                       </Badges>
                     ) : null}

@@ -24,7 +24,6 @@ import Loading from "../../components/Loading.tsx";
 import SearchStudent from "../../components/SearchStudent.tsx";
 import UnsavedChangesBar from "../../components/UnsavedChangesBar.tsx";
 import {
-  UIBadge,
   UIButton,
   UIChipGroup,
   UIField,
@@ -45,6 +44,7 @@ import { ExportStayAppliesToExcel } from "../../utils/stay2excel.ts";
 import { stay2excel } from "../../utils/stay2format.ts";
 import { stay2pdf } from "../../utils/stay2pdf.ts";
 import { isInRange } from "../../utils/staySeatUtil.ts";
+import { RowBadge, RowButton } from "../stay/stayLayout.ts";
 
 const Wrapper = styled.div`
   height: 100%;
@@ -103,7 +103,7 @@ const Card = styled.div`
 const CardTitle = styled.h3`
   margin: 0;
   color: ${({ theme }) => theme.Colors.Content.Standard.Primary};
-  ${typo("Callout", "strong")}
+  ${typo("Body", "strong")}
 `;
 
 const Row = styled.div`
@@ -166,7 +166,7 @@ const ApplicantRow = styled.button<{ $selected: boolean }>`
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
-    ${typo("Callout", "strong")}
+    ${typo("Body", "strong")}
   }
 `;
 
@@ -215,7 +215,7 @@ const EditorEmpty = styled.div`
   gap: ${({ theme }) => theme.Component.Spacing[300]};
   color: ${({ theme }) => theme.Colors.Content.Standard.Tertiary};
   text-align: center;
-  ${typo("Callout", "regular")}
+  ${typo("Body", "regular")}
 `;
 
 const SeatBox = styled.div`
@@ -345,7 +345,7 @@ const RangeArrow = styled.div`
 const RangeLabel = styled.span`
   flex-shrink: 0;
   color: ${({ theme }) => theme.Colors.Content.Standard.Secondary};
-  ${typo("Callout", "regular")}
+  ${typo("Body", "regular")}
 `;
 
 const OutingFooter = styled.div`
@@ -716,18 +716,23 @@ function ApplyStayPage() {
   const seatBadge = (apply: StayApply) => {
     const seat = apply.stay_seat;
     if (seat && seat !== "null" && isSeatInLayout(seat))
-      return <UIBadge tone="Accent">{seat}</UIBadge>;
-    return <UIBadge tone="Grayscale">{seat && seat !== "null" ? seat : "좌석 미선택"}</UIBadge>;
+      return <RowBadge tone="Accent">{seat}</RowBadge>;
+    return <RowBadge tone="Grayscale">{seat && seat !== "null" ? seat : "좌석 미선택"}</RowBadge>;
   };
 
-  /** 외출 처리 상태 요약: 대기가 하나라도 있으면 대기 → 반려 → 허가 */
+  /** 외출 처리 상태 요약: 외출이 없으면 없음, 대기가 하나라도 있으면 대기 → 반려 → 허가 */
   const outingBadge = (apply: StayApply) => {
-    if (apply.outing.length === 0) return null;
+    if (apply.outing.length === 0)
+      return (
+        <RowBadge tone="Grayscale" title="외출 신청 없음">
+          없음
+        </RowBadge>
+      );
     if (apply.outing.some((o) => o.approved === null))
-      return <UIBadge tone="Warning">대기</UIBadge>;
+      return <RowBadge tone="Warning">대기</RowBadge>;
     if (apply.outing.some((o) => o.approved === false))
-      return <UIBadge tone="Negative">반려</UIBadge>;
-    return <UIBadge tone="Positive">허가</UIBadge>;
+      return <RowBadge tone="Negative">반려</RowBadge>;
+    return <RowBadge tone="Positive">허가</RowBadge>;
   };
 
   const runExport = async () => {
@@ -1039,28 +1044,28 @@ function ApplyStayPage() {
           <>
             <EditorHeader>
               <EditorTitle>{applicantLabel(selectedApply)}</EditorTitle>
-              {isNew ? <UIBadge tone="Solid">새 신청</UIBadge> : null}
+              {isNew ? <RowBadge tone="Solid">새 신청</RowBadge> : null}
               {seatBadge(selectedApply)}
               {outingBadge(selectedApply)}
               <EditorActions>
-                <UIButton
-                  size="Small"
+                <RowButton
+                  size="Medium"
                   tone="Accent"
                   variant="Secondary"
                   leadingIcon="add"
                   onClick={addOuting}
                 >
                   외출 추가
-                </UIButton>
-                <UIButton
-                  size="Small"
+                </RowButton>
+                <RowButton
+                  size="Medium"
                   tone="Negative"
                   variant="Secondary"
                   leadingIcon="delete"
                   onClick={() => deleteApply(selectedApply.id)}
                 >
                   {isNew ? "취소" : "삭제"}
-                </UIButton>
+                </RowButton>
               </EditorActions>
             </EditorHeader>
 
@@ -1220,8 +1225,8 @@ function ApplyStayPage() {
                           placeholder="외출 사유를 입력하세요.."
                         />
                       </Grow>
-                      <UIButton
-                        size="Small"
+                      <RowButton
+                        size="Medium"
                         tone="Negative"
                         variant="Secondary"
                         leadingIcon="delete"
@@ -1230,7 +1235,7 @@ function ApplyStayPage() {
                         }}
                       >
                         삭제
-                      </UIButton>
+                      </RowButton>
                     </Row>
                     {(() => {
                       const isAllDay = outing.from === null && outing.to === null;
@@ -1307,7 +1312,7 @@ function ApplyStayPage() {
                               ]}
                             />
                             <UITextButton
-                              size="Small"
+                              size="Large"
                               tone="Accent"
                               leadingIcon="draw"
                               onClick={fillSelfDevelopment}

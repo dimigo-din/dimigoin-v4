@@ -13,7 +13,7 @@ import {
   type StayScheduleDetail,
 } from "../../api/stay.ts";
 import Loading from "../../components/Loading.tsx";
-import { UIBadge, UIButton, UIIcon, UISectionHeader } from "../../components/ui";
+import { UIButton, UIIcon, UISectionHeader } from "../../components/ui";
 import { EmptyState } from "../../layouts/PageLayout.tsx";
 import { useToast } from "../../providers/ToastProvider.tsx";
 import { getErrorMessage } from "../../utils/error.ts";
@@ -26,6 +26,8 @@ import {
   List,
   ListArea,
   ListRow,
+  RowBadge,
+  RowButton,
   TitleBar,
   TitleText,
 } from "./stayLayout.ts";
@@ -240,9 +242,9 @@ function StayPage() {
                   <span>
                     {stay.name} ({formatDateRange(stay.stay_from, stay.stay_to)})
                   </span>
-                  <UIBadge tone={stayStatusTone[stay.status.color]}>{stay.status.label}</UIBadge>
-                  <UIButton
-                    size="Small"
+                  <RowBadge tone={stayStatusTone[stay.status.color]}>{stay.status.label}</RowBadge>
+                  <RowButton
+                    size="Medium"
                     tone="Negative"
                     variant="Secondary"
                     onClick={(e) => {
@@ -251,7 +253,7 @@ function StayPage() {
                     }}
                   >
                     삭제
-                  </UIButton>
+                  </RowButton>
                 </ListRow>
               ))
             )}
@@ -294,9 +296,9 @@ function StayPage() {
                   onKeyDown={activateOnKey(() => select({ kind: "schedule", id: schedule.id }))}
                 >
                   <span>{schedule.name}</span>
-                  <UIBadge tone="Grayscale">매주 {scheduleSummary(schedule)}</UIBadge>
-                  <UIButton
-                    size="Small"
+                  <RowBadge tone="Grayscale">매주 {scheduleSummary(schedule)}</RowBadge>
+                  <RowButton
+                    size="Medium"
                     tone="Negative"
                     variant="Secondary"
                     onClick={(e) => {
@@ -305,7 +307,7 @@ function StayPage() {
                     }}
                   >
                     삭제
-                  </UIButton>
+                  </RowButton>
                 </ListRow>
               ))
             )}

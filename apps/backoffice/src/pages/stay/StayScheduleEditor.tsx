@@ -10,7 +10,7 @@ import {
 } from "../../api/stay.ts";
 import Loading from "../../components/Loading.tsx";
 import UnsavedChangesBar from "../../components/UnsavedChangesBar.tsx";
-import { UIBadge, UIChip } from "../../components/ui";
+import { UIChip } from "../../components/ui";
 import { useToast } from "../../providers/ToastProvider.tsx";
 import { getErrorMessage } from "../../utils/error.ts";
 import {
@@ -30,6 +30,7 @@ import {
   PresetSelect,
   RangeLabel,
   RangeRow,
+  RowBadge,
   TitleBar,
   TitleText,
 } from "./stayLayout.ts";
@@ -299,9 +300,9 @@ export default function StayScheduleEditor({
               ? `${schedule.name} (매주 ${scheduleSummary(schedule)})`
               : "자동생성 일정을 불러오는 중..."}
         </TitleText>
-        <UIBadge tone="Solid" leadingIcon="replay">
+        <RowBadge tone="Solid" leadingIcon="replay">
           매주 자동생성
-        </UIBadge>
+        </RowBadge>
       </TitleBar>
 
       <FormArea aria-label="잔류 자동생성 편집">
