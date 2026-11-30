@@ -122,14 +122,20 @@ export class CacheService {
     if (8 < currentHour && currentHour < 9) {
       await this.cacheManager.set(cacheKey, data, 1000 * 60 * 5);
     } else {
-      await this.cacheManager.set(cacheKey, data, 1000 * 60 * 60);
+      await this.cacheManager.set(cacheKey, data, 1000 * 60 * 60 * 3);
     }
+    
+    await this.cacheManager.set(`timetable:last:${grade}:${klass}`, data);
   }
 
   async getCachedTimetable(grade: number, klass: number): Promise<CachedTimetable[][] | undefined> {
     const cacheKey = `timetable:${grade}:${klass}`;
     const cached = await this.cacheManager.get<CachedTimetable[][]>(cacheKey);
     return cached;
+  }
+
+  async getLastTimetable(grade: number, klass: number): Promise<CachedTimetable[][] | undefined> {
+    return await this.cacheManager.get<CachedTimetable[][]>(`timetable:last:${grade}:${klass}`);
   }
 
   async isNotificationAlreadySent(id: string): Promise<boolean> {
