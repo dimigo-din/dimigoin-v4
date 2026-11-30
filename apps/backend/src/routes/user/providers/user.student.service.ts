@@ -1,6 +1,6 @@
 import crypto from "node:crypto";
 import { TZDate } from "@date-fns/tz";
-import { Inject, Injectable } from "@nestjs/common";
+import { Inject, Injectable, Logger } from "@nestjs/common";
 import { format } from "date-fns";
 import { isNull } from "drizzle-orm";
 import { laundryApplyWithTimeAndMachine } from "#/db/with";
@@ -75,8 +75,8 @@ const getComciData = async (): Promise<ComciData> => {
     (entry) => entry[0] !== 0 && decodeString(entry[2]).startsWith(SCHOOL_NAME),
   )!;
   const codeIndex =
-    Math.floor(Number(school[0]) / Number(capture(script, /학교검색\[i\]\[0\]\/(\d+)\)/))) +
-    Number(capture(script, /학교검색\[i\]\[0\]\/\d+\)\+(\d+)/));
+    Math.floor(Number(school[0]) / Number(capture(script, /var \w+=(\d+);var \w+=Math\.floor\(H학교명단/))) +
+    Number(capture(script, /학교검색\[i\]\[0\]\/\w+\)\+(\d+)/));
   const schoolCode = decodeString(school[codeIndex]);
 
   const timetablePrefix = capture(script, /\w+\('(\d+_)',storage\.sc,1,'1'\)/);
@@ -100,6 +100,8 @@ const getComciData = async (): Promise<ComciData> => {
 
 @Injectable()
 export class UserStudentService {
+  private readonly logger = new Logger(UserStudentService.name);
+
   constructor(
     @Inject(DRIZZLE) private readonly db: DrizzleDB,
     private readonly cacheService: CacheService,
@@ -144,8 +146,17 @@ export class UserStudentService {
     const cached = await this.cacheService.getCachedTimetable(grade, klass);
     if (cached) {
       return cached;
-    } else {
+    }
+
+    try {
       data = await getComciData();
+    } catch (error) {
+      const last = await this.cacheService.getLastTimetable(grade, klass);
+      if (!last) {
+        throw error;
+      }
+      this.logger.error(`error while fetching timetable, serving last cached: ${error}`);
+      return last;
     }
 
     const DIV = data.분리 ?? 100;
