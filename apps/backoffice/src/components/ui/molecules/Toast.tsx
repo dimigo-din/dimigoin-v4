@@ -1,43 +1,80 @@
 import type { HTMLAttributes, ReactNode } from "react";
-import styled from "styled-components";
+import styled, { css, type DefaultTheme } from "styled-components";
 import { typo } from "../../../styles/mixins.ts";
 import { type IconName, UIIcon } from "../atoms/Icon.tsx";
 
 export type ToastTone = "Accent" | "Positive" | "Warning" | "Negative" | "Grayscale";
 
-const Root = styled.div<{ $tone: ToastTone }>`
+const toneColor = (theme: DefaultTheme, tone: ToastTone) => {
+  const c = theme.Colors;
+  switch (tone) {
+    case "Positive":
+      return { solid: c.Core.Status.Positive, tint: c.Core.Status.Translucent.Positive };
+    case "Warning":
+      return { solid: c.Core.Status.Warning, tint: c.Core.Status.Translucent.Warning };
+    case "Negative":
+      return { solid: c.Core.Status.Negative, tint: c.Core.Status.Translucent.Negative };
+    case "Grayscale":
+      return { solid: c.Content.Standard.Secondary, tint: c.Components.Translucent.Tertiary };
+    default:
+      return { solid: c.Core.Brand.Primary, tint: c.Core.Brand.Tertiary };
+  }
+};
+
+const Root = styled.div<{ $tone: ToastTone; $hasIcon: boolean }>`
   display: inline-flex;
   align-items: center;
-  justify-content: center;
-  gap: ${({ theme }) => theme.Component.Spacing[200]};
+  gap: ${({ theme }) => theme.Component.Spacing[300]};
   min-width: 280px;
   max-width: min(560px, calc(100vw - 32px));
-  min-height: 48px;
-  padding: 11px 23px;
+  min-height: 56px;
+  padding: ${({ $hasIcon }) => ($hasIcon ? "10px" : "10px 24px")};
   border-radius: ${({ theme }) => theme.Component.Radius.circle};
-  border: 1px solid ${({ theme }) => theme.Colors.Line.Outline};
   background-color: ${({ theme }) => theme.Colors.Components.Fill.Standard.Primary};
-  box-shadow: ${({ theme }) => theme.Component.Shadow.floating};
   color: ${({ theme }) => theme.Colors.Content.Standard.Primary};
-  ${typo("Callout", "regular")}
+  ${typo("Body", "regular")}
 
-  > svg {
-    color: ${({ theme, $tone }) =>
-      $tone === "Positive"
-        ? theme.Colors.Core.Status.Positive
-        : $tone === "Warning"
-          ? theme.Colors.Core.Status.Warning
-          : $tone === "Negative"
-            ? theme.Colors.Core.Status.Negative
-            : $tone === "Grayscale"
-              ? theme.Colors.Content.Standard.Tertiary
-              : theme.Colors.Core.Brand.Primary};
-  }
+  /* 밝은 화면 위에서도 떠 보이도록: 얇은 테두리 + 가까운 그림자 + 넓은 그림자 */
+  ${({ theme, $tone }) => {
+    const { solid } = toneColor(theme, $tone);
+    const emphasized = $tone === "Negative" || $tone === "Warning";
+    return css`
+      border: 1px solid ${emphasized ? solid : theme.Colors.Line.Outline};
+      box-shadow:
+        0 2px 6px rgba(32, 33, 40, 0.08),
+        0 12px 32px rgba(32, 33, 40, ${theme.mode === "dark" ? 0.5 : 0.16});
+    `;
+  }}
 
-  > span {
+  > span:last-child,
+  > span:only-child {
+    flex: 1 1 auto;
     text-align: center;
     word-break: keep-all;
   }
+
+  /* 왼쪽 아이콘과 같은 폭의 빈 자리를 오른쪽에 두어 글자가 토스트 정가운데 오도록 */
+  ${({ $hasIcon }) =>
+    $hasIcon &&
+    css`
+      &::after {
+        content: "";
+        flex-shrink: 0;
+        width: 36px;
+      }
+    `}
+`;
+
+const IconBadge = styled.span<{ $tone: ToastTone }>`
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: ${({ theme }) => theme.Component.Radius.circle};
+  background-color: ${({ theme, $tone }) => toneColor(theme, $tone).tint};
+  color: ${({ theme, $tone }) => toneColor(theme, $tone).solid};
 `;
 
 export interface UIToastProps extends HTMLAttributes<HTMLDivElement> {
@@ -53,11 +90,16 @@ export interface UIToastProps extends HTMLAttributes<HTMLDivElement> {
  * @figma-node 3339:1538
  *
  * Figma 너비는 280px 고정이지만, 관리자 화면의 긴 오류 메시지를 위해 최소 280px로 두고 늘어나게 했습니다.
+ * 잘 보이도록 아이콘을 상태 색 원 안에 넣고, 오류/경고는 테두리를 상태 색으로 표시합니다. (코드 확장)
  */
 export function UIToast({ icon, tone = "Accent", children, ...props }: UIToastProps) {
   return (
-    <Root role="status" $tone={tone} {...props}>
-      {icon ? <UIIcon name={icon} /> : null}
+    <Root role="status" $tone={tone} $hasIcon={!!icon} {...props}>
+      {icon ? (
+        <IconBadge $tone={tone} aria-hidden="true">
+          <UIIcon name={icon} size={22} />
+        </IconBadge>
+      ) : null}
       <span>{children}</span>
     </Root>
   );
