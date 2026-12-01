@@ -1,4 +1,4 @@
-import { Fragment, useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import styled from "styled-components";
 import {
   deleteWakeupSong,
@@ -6,9 +6,10 @@ import {
   selectWakeupSong,
   type WakeupApply,
 } from "../../api/wakeup.ts";
-import { UIButton, UIItemList, UISectionHeader } from "../../components/ui";
+import { UIButton, UIIcon, UIItemList, UISectionHeader } from "../../components/ui";
 import { EmptyState, PageContainer } from "../../layouts/PageLayout.tsx";
 import { useToast } from "../../providers/ToastProvider.tsx";
+import { typo } from "../../styles/mixins.ts";
 
 const ContentWrapper = styled.div`
   flex: 1;
@@ -47,19 +48,90 @@ const WakeupList = styled.div`
   overflow-y: auto;
 `;
 
-const GradeHeader = styled(UISectionHeader)`
+const GradeHeader = styled.h3`
   position: sticky;
   top: 0;
   z-index: 1;
-  padding: ${({ theme }) => `${theme.Component.Spacing[300]} ${theme.Component.Spacing[100]} ${theme.Component.Spacing[100]}`};
+  margin: 0;
+  padding: ${({ theme }) => `${theme.Component.Spacing[300]} 0 ${theme.Component.Spacing[100]}`};
   background-color: ${({ theme }) => theme.Colors.Background.Standard.Secondary};
 `;
 
+const GradeToggle = styled.button`
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: ${({ theme }) => theme.Component.Spacing[200]};
+  padding: ${({ theme }) => `${theme.Component.Spacing[200]} ${theme.Component.Spacing[200]}`};
+  border: 0;
+  border-radius: ${({ theme }) => theme.Component.Radius[300]};
+  background: transparent;
+  color: ${({ theme }) => theme.Colors.Content.Standard.Primary};
+  cursor: pointer;
+  text-align: left;
+  ${typo("Body", "strong")}
+
+  &:hover {
+    background-color: ${({ theme }) => theme.Colors.Components.Interaction.Hover};
+  }
+
+  &:focus-visible {
+    outline: 2px solid ${({ theme }) => theme.Colors.Core.Brand.Secondary};
+    outline-offset: -2px;
+  }
+
+  > span:first-of-type {
+    flex: 1 1 auto;
+  }
+
+  > svg {
+    color: ${({ theme }) => theme.Colors.Content.Standard.Tertiary};
+    transition: transform 200ms ease;
+  }
+
+  &[aria-expanded="false"] > svg {
+    transform: rotate(-90deg);
+  }
+`;
+
+const GradeCount = styled.span`
+  color: ${({ theme }) => theme.Colors.Content.Standard.Tertiary};
+  ${typo("Footnote", "regular")}
+`;
+
+/** 접힘/펼침 애니메이션 (grid-template-rows 0fr ↔ 1fr) */
+const Collapse = styled.div<{ $open: boolean }>`
+  display: grid;
+  grid-template-rows: ${({ $open }) => ($open ? "1fr" : "0fr")};
+  transition: grid-template-rows 220ms ease;
+
+  > div {
+    min-height: 0;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    gap: ${({ theme }) => theme.Component.Spacing[200]};
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+`;
+
+const SongTitle = styled.span`
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  word-break: break-all;
+`;
+
 const Item = styled(UIItemList)`
+  flex-wrap: nowrap;
   background-color: ${({ theme }) => theme.Colors.Components.Fill.Standard.Primary};
 
-  @media (max-width: 900px) {
-    flex-wrap: wrap;
+  > div {
+    min-width: 0;
   }
 `;
 
@@ -105,7 +177,7 @@ function WakeupApplyItem({ apply, onDelete, onSelect }: WakeupApplyItemProps) {
   const down = apply.wakeupSongVote.filter((v) => !v.upvote).length;
   return (
     <Item
-      title={`${apply.video_title.substring(0, 20)}${apply.video_title.length > 20 ? "..." : ""}`}
+      title={<SongTitle title={apply.video_title}>{apply.video_title}</SongTitle>}
       content={`좋아요 ${up}개 · 싫어요 ${down}개`}
       leading={
         <ThumbnailButton
@@ -152,6 +224,15 @@ function WakeupGenderSection({
   onDelete,
   onSelect,
 }: WakeupGenderSectionProps) {
+  const [collapsed, setCollapsed] = useState<Set<number>>(() => new Set());
+  const toggle = (grade: number) =>
+    setCollapsed((prev) => {
+      const next = new Set(prev);
+      if (next.has(grade)) next.delete(grade);
+      else next.add(grade);
+      return next;
+    });
+
   return (
     <Section>
       <UISectionHeader
@@ -162,26 +243,42 @@ function WakeupGenderSection({
       />
       <WakeupList>
         {GRADES.map((grade) => {
-          const gradeApplies = applies?.filter(
-            (apply) => apply.gender === gender && apply.user.grade === grade,
-          );
+          const gradeApplies =
+            applies?.filter((apply) => apply.gender === gender && apply.user.grade === grade) ?? [];
+          const open = !collapsed.has(grade);
+          const panelId = `wakeup-${gender}-${grade}`;
 
           return (
-            <Fragment key={grade}>
-              <GradeHeader size="Small" title={`${grade}학년`} titleAs="h3" />
-              {gradeApplies && gradeApplies.length > 0 ? (
-                gradeApplies.map((apply) => (
-                  <WakeupApplyItem
-                    key={apply.id}
-                    apply={apply}
-                    onDelete={onDelete}
-                    onSelect={onSelect}
-                  />
-                ))
-              ) : (
-                <EmptyState style={{ minHeight: 64 }}>신청 내역이 없습니다.</EmptyState>
-              )}
-            </Fragment>
+            <div key={grade}>
+              <GradeHeader>
+                <GradeToggle
+                  type="button"
+                  aria-expanded={open}
+                  aria-controls={panelId}
+                  onClick={() => toggle(grade)}
+                >
+                  <span>{grade}학년</span>
+                  <GradeCount>{gradeApplies.length}건</GradeCount>
+                  <UIIcon name="keyboard_arrow_down" size={20} />
+                </GradeToggle>
+              </GradeHeader>
+              <Collapse $open={open} id={panelId}>
+                <div inert={!open}>
+                  {gradeApplies.length > 0 ? (
+                    gradeApplies.map((apply) => (
+                      <WakeupApplyItem
+                        key={apply.id}
+                        apply={apply}
+                        onDelete={onDelete}
+                        onSelect={onSelect}
+                      />
+                    ))
+                  ) : (
+                    <EmptyState style={{ minHeight: 64 }}>신청 내역이 없습니다.</EmptyState>
+                  )}
+                </div>
+              </Collapse>
+            </div>
           );
         })}
       </WakeupList>
