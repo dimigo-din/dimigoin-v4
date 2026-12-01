@@ -15,10 +15,10 @@ import Loading from "../../components/Loading.tsx";
 import {
   UIButton,
   UIIcon,
-  UIInput,
   UISectionHeader,
   UISegmentedControl,
   UISelect,
+  UITimeInput,
   UIValueList,
 } from "../../components/ui";
 import { Panel } from "../../layouts/PageLayout.tsx";
@@ -102,7 +102,7 @@ const Time = styled.div`
   gap: ${({ theme }) => theme.Component.Spacing[300]};
 `;
 
-const TimeInput = styled(UIInput)`
+const TimeInput = styled(UITimeInput)`
   width: 150px;
 `;
 
@@ -433,10 +433,9 @@ function LaundryTimelinePage() {
                 <TimeBlock key={time.id}>
                   <Time>
                     <TimeInput
-                      type="time"
                       aria-label="세탁 시간"
                       value={time.time}
-                      onChange={(e) => updateTimeForTime(time.id, e.target.value)}
+                      onChange={(v) => updateTimeForTime(time.id, v)}
                     />
                     <GradeCheckGroup>
                       <CheckBox

@@ -23,5 +23,6 @@ export * from "./molecules/NavigationBar.tsx";
 export * from "./molecules/OptionPicker.tsx";
 export * from "./molecules/SectionHeader.tsx";
 export * from "./molecules/SegmentedControl.tsx";
+export * from "./molecules/TimePicker.tsx";
 export * from "./molecules/Toast.tsx";
 export * from "./molecules/ValueList.tsx";

@@ -4,7 +4,6 @@ import {
   useCallback,
   useEffect,
   useId,
-  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -14,6 +13,15 @@ import styled, { css } from "styled-components";
 import { interaction, typo } from "../../../styles/mixins.ts";
 import { type IconName, UIIcon } from "../atoms/Icon.tsx";
 import { InputFrame } from "../atoms/Input.tsx";
+import {
+  FieldIcon,
+  PickerTrigger,
+  PopoverButton,
+  PopoverFooter,
+  PopoverSurface,
+  useAnchoredPopover,
+} from "./Popover.tsx";
+import { TimeColumns } from "./TimePicker.tsx";
 
 /**
  * 날짜 / 날짜·시간 선택 (브라우저 기본 달력 대체)
@@ -52,7 +60,6 @@ const addDays = (ymd: YMD, days: number) => fromDate(new Date(ymd.y, ymd.m - 1, 
 
 const daysInMonth = (y: number, m: number) => new Date(y, m, 0).getDate();
 
-const HOURS = Array.from({ length: 24 }, (_, h) => h);
 const WEEKDAYS = ["일", "월", "화", "수", "목", "금", "토"];
 
 const formatDisplay = (value: string, withTime: boolean) => {
@@ -67,62 +74,28 @@ const formatDisplay = (value: string, withTime: boolean) => {
 
 // ─── 스타일 ───────────────────────────────────────────────────────────────────
 
-const Trigger = styled.button`
-  flex: 1 1 auto;
-  min-width: 0;
-  padding: 0;
-  border: 0;
-  outline: none;
-  background: transparent;
-  text-align: left;
-  cursor: pointer;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  color: ${({ theme }) => theme.Colors.Content.Standard.Primary};
-  ${typo("Body", "regular")}
-
-  &[data-empty="true"] {
-    color: ${({ theme }) => theme.Colors.Content.Standard.Tertiary};
-    font-weight: ${({ theme }) => theme.Font.Body.weight.weak};
-  }
-
-  &:disabled {
-    cursor: not-allowed;
-  }
+const Body = styled.div`
+  display: flex;
+  gap: ${({ theme }) => theme.Component.Spacing[400]};
 `;
 
-const FieldIcon = styled.span`
-  display: inline-flex;
-  flex-shrink: 0;
-  color: ${({ theme }) => theme.Colors.Content.Standard.Tertiary};
-  pointer-events: none;
-`;
-
-const Popover = styled.div`
-  position: fixed;
-  z-index: 900;
-  width: 300px;
+const CalendarPane = styled.div`
+  width: 266px;
   display: flex;
   flex-direction: column;
   gap: ${({ theme }) => theme.Component.Spacing[300]};
-  padding: ${({ theme }) => theme.Component.Spacing[400]};
-  border-radius: ${({ theme }) => theme.Component.Radius[400]};
-  border: 1px solid ${({ theme }) => theme.Colors.Line.Outline};
-  background-color: ${({ theme }) => theme.Colors.Components.Fill.Standard.Primary};
-  box-shadow: ${({ theme }) => theme.Component.Shadow.floating};
-  color: ${({ theme }) => theme.Colors.Content.Standard.Primary};
-  animation: datepicker-in 140ms ease-out;
+`;
 
-  @keyframes datepicker-in {
-    from {
-      opacity: 0;
-      transform: translateY(-4px);
-    }
-  }
+/** 달력 높이에 맞춰 시 · 분 목록을 늘림 */
+const TimePane = styled.div`
+  position: relative;
+  width: 148px;
+  border-left: 1px solid ${({ theme }) => theme.Colors.Line.Divider};
 
-  @media (prefers-reduced-motion: reduce) {
-    animation: none;
+  > * {
+    position: absolute;
+    inset: 0 0 0 ${({ theme }) => theme.Component.Spacing[400]};
+    height: auto;
   }
 `;
 
@@ -269,68 +242,6 @@ const Day = styled.button<{ $selected: boolean; $anchor: boolean; $today: boolea
   }
 `;
 
-const TimeRow = styled.div`
-  display: flex;
-  align-items: center;
-  gap: ${({ theme }) => theme.Component.Spacing[200]};
-  padding-top: ${({ theme }) => theme.Component.Spacing[300]};
-  border-top: 1px solid ${({ theme }) => theme.Colors.Line.Divider};
-
-  > span {
-    margin-right: auto;
-    color: ${({ theme }) => theme.Colors.Content.Standard.Secondary};
-    ${typo("Callout", "regular")}
-  }
-`;
-
-const TimeSelect = styled.select`
-  appearance: none;
-  height: 36px;
-  padding: 0 ${({ theme }) => theme.Component.Spacing[300]};
-  border: 1px solid ${({ theme }) => theme.Colors.Line.Outline};
-  border-radius: ${({ theme }) => theme.Component.Radius[300]};
-  background-color: ${({ theme }) => theme.Colors.Components.Fill.Standard.Secondary};
-  color: ${({ theme }) => theme.Colors.Content.Standard.Primary};
-  cursor: pointer;
-  text-align: center;
-  ${typo("Callout", "regular")}
-
-  &:focus-visible {
-    outline: none;
-    border-color: ${({ theme }) => theme.Colors.Core.Brand.Primary};
-  }
-
-  &:disabled {
-    opacity: 0.3;
-    cursor: not-allowed;
-  }
-`;
-
-const Footer = styled.div`
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-`;
-
-const FooterButton = styled.button<{ $primary?: boolean }>`
-  ${interaction()}
-  height: 32px;
-  padding: 0 ${({ theme }) => theme.Component.Spacing[300]};
-  border: 0;
-  border-radius: ${({ theme }) => theme.Component.Radius[300]};
-  cursor: pointer;
-  ${typo("Callout", "strong")}
-  background-color: ${({ theme, $primary }) =>
-    $primary ? theme.Colors.Core.Brand.Primary : "transparent"};
-  color: ${({ theme, $primary }) =>
-    $primary ? theme.Colors.Solid.White : theme.Colors.Content.Standard.Secondary};
-
-  &:disabled {
-    opacity: 0.3;
-    cursor: not-allowed;
-  }
-`;
-
 // ─── 컴포넌트 ─────────────────────────────────────────────────────────────────
 
 export interface UIDateInputProps {
@@ -355,8 +266,6 @@ export interface UIDateInputProps {
   className?: string;
   style?: CSSProperties;
 }
-
-const POPOVER_GAP = 6;
 
 /**
  * Molecule / DatePicker — 입력칸을 누르면 아래에 달력이 열립니다.
@@ -389,7 +298,6 @@ export function UIDateInput({
   const [open, setOpen] = useState(false);
   const [view, setView] = useState<{ y: number; m: number }>(() => selected ?? today);
   const [focused, setFocused] = useState<YMD>(() => selected ?? today);
-  const [position, setPosition] = useState<{ top: number; left: number } | null>(null);
 
   const frameRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
@@ -414,53 +322,13 @@ export function UIDateInput({
     setOpen(true);
   };
 
+  const dismiss = useCallback(() => setOpen(false), []);
+  const position = useAnchoredPopover(open, dismiss, frameRef, popoverRef);
+
   const close = (restoreFocus = true) => {
     setOpen(false);
     if (restoreFocus) triggerRef.current?.focus();
   };
-
-  // 위치 계산: 아래 공간이 부족하면 위로 펼침
-  const reposition = useCallback(() => {
-    const frame = frameRef.current;
-    const pop = popoverRef.current;
-    if (!frame) return;
-    const rect = frame.getBoundingClientRect();
-    const height = pop?.offsetHeight ?? 0;
-    const width = pop?.offsetWidth ?? 300;
-    const below = window.innerHeight - rect.bottom;
-    const top =
-      below < height + POPOVER_GAP && rect.top > height + POPOVER_GAP
-        ? rect.top - height - POPOVER_GAP
-        : rect.bottom + POPOVER_GAP;
-    const left = Math.max(8, Math.min(rect.left, window.innerWidth - width - 8));
-    setPosition({ top, left });
-  }, []);
-
-  useLayoutEffect(() => {
-    if (!open) {
-      setPosition(null);
-      return;
-    }
-    reposition();
-    window.addEventListener("resize", reposition);
-    window.addEventListener("scroll", reposition, true);
-    return () => {
-      window.removeEventListener("resize", reposition);
-      window.removeEventListener("scroll", reposition, true);
-    };
-  }, [open, reposition]);
-
-  // 바깥 클릭 시 닫기
-  useEffect(() => {
-    if (!open) return;
-    const onPointerDown = (e: PointerEvent) => {
-      const target = e.target as Node;
-      if (frameRef.current?.contains(target) || popoverRef.current?.contains(target)) return;
-      setOpen(false);
-    };
-    document.addEventListener("pointerdown", onPointerDown);
-    return () => document.removeEventListener("pointerdown", onPointerDown);
-  }, [open]);
 
   // 키보드 이동 시 해당 날짜에 포커스
   useEffect(() => {
@@ -563,13 +431,6 @@ export function UIDateInput({
     return Array.from({ length: to - from + 1 }, (_, i) => from + i);
   }, [minDate?.y, maxDate?.y, today.y, view.y]);
 
-  const minuteOptions = useMemo(() => {
-    const step = Math.max(1, Math.min(30, minuteStep));
-    const list = Array.from({ length: Math.ceil(60 / step) }, (_, i) => i * step);
-    if (time && !list.includes(time.min)) list.push(time.min);
-    return list.sort((a, b) => a - b);
-  }, [minuteStep, time]);
-
   const display = formatDisplay(value, withTime);
   const emptyText = placeholder ?? (withTime ? "날짜와 시간을 선택하세요" : "날짜를 선택하세요");
   const selectedKey = selected ? toKey(selected) : null;
@@ -589,7 +450,7 @@ export function UIDateInput({
           <UIIcon name={leadingIcon} />
         </FieldIcon>
       ) : null}
-      <Trigger
+      <PickerTrigger
         ref={triggerRef}
         type="button"
         id={id}
@@ -615,144 +476,125 @@ export function UIDateInput({
         }}
       >
         {display || emptyText}
-      </Trigger>
+      </PickerTrigger>
       <FieldIcon>
         <UIIcon name={open ? "keyboard_arrow_up" : "keyboard_arrow_down"} />
       </FieldIcon>
 
       {open
         ? createPortal(
-            <Popover
+            <PopoverSurface
               ref={popoverRef}
               id={dialogId}
               role="dialog"
               aria-label={ariaLabel ? `${ariaLabel} 선택` : "날짜 선택"}
               onKeyDown={onPopoverKeyDown}
-              style={
-                position
-                  ? { top: position.top, left: position.left }
-                  : { top: 0, left: 0, visibility: "hidden" }
-              }
+              style={position}
             >
-              <Header>
-                <HeaderSelects>
-                  <HeaderSelectWrap>
-                    <HeaderSelect
-                      aria-label="연도"
-                      value={view.y}
-                      onChange={(e) => setView((v) => ({ ...v, y: Number(e.target.value) }))}
-                    >
-                      {yearOptions.map((y) => (
-                        <option key={y} value={y}>
-                          {y}년
-                        </option>
-                      ))}
-                    </HeaderSelect>
-                    <span>
-                      <UIIcon name="keyboard_arrow_down" size={16} />
-                    </span>
-                  </HeaderSelectWrap>
-                  <HeaderSelectWrap>
-                    <HeaderSelect
-                      aria-label="월"
-                      value={view.m}
-                      onChange={(e) => setView((v) => ({ ...v, m: Number(e.target.value) }))}
-                    >
-                      {Array.from({ length: 12 }, (_, i) => i + 1).map((m) => (
-                        <option key={m} value={m}>
-                          {m}월
-                        </option>
-                      ))}
-                    </HeaderSelect>
-                    <span>
-                      <UIIcon name="keyboard_arrow_down" size={16} />
-                    </span>
-                  </HeaderSelectWrap>
-                </HeaderSelects>
-                <NavButtons>
-                  <NavButton type="button" aria-label="이전 달" onClick={() => shiftMonth(-1)}>
-                    <UIIcon name="arrow_back_ios" size={16} />
-                  </NavButton>
-                  <NavButton type="button" aria-label="다음 달" onClick={() => shiftMonth(1)}>
-                    <UIIcon name="arrow_forward_ios" size={16} />
-                  </NavButton>
-                </NavButtons>
-              </Header>
+              <Body>
+                <CalendarPane>
+                  <Header>
+                    <HeaderSelects>
+                      <HeaderSelectWrap>
+                        <HeaderSelect
+                          aria-label="연도"
+                          value={view.y}
+                          onChange={(e) => setView((v) => ({ ...v, y: Number(e.target.value) }))}
+                        >
+                          {yearOptions.map((y) => (
+                            <option key={y} value={y}>
+                              {y}년
+                            </option>
+                          ))}
+                        </HeaderSelect>
+                        <span>
+                          <UIIcon name="keyboard_arrow_down" size={16} />
+                        </span>
+                      </HeaderSelectWrap>
+                      <HeaderSelectWrap>
+                        <HeaderSelect
+                          aria-label="월"
+                          value={view.m}
+                          onChange={(e) => setView((v) => ({ ...v, m: Number(e.target.value) }))}
+                        >
+                          {Array.from({ length: 12 }, (_, i) => i + 1).map((m) => (
+                            <option key={m} value={m}>
+                              {m}월
+                            </option>
+                          ))}
+                        </HeaderSelect>
+                        <span>
+                          <UIIcon name="keyboard_arrow_down" size={16} />
+                        </span>
+                      </HeaderSelectWrap>
+                    </HeaderSelects>
+                    <NavButtons>
+                      <NavButton type="button" aria-label="이전 달" onClick={() => shiftMonth(-1)}>
+                        <UIIcon name="arrow_back_ios" size={16} />
+                      </NavButton>
+                      <NavButton type="button" aria-label="다음 달" onClick={() => shiftMonth(1)}>
+                        <UIIcon name="arrow_forward_ios" size={16} />
+                      </NavButton>
+                    </NavButtons>
+                  </Header>
 
-              <Grid
-                ref={gridRef}
-                role="group"
-                aria-label={`${view.y}년 ${view.m}월`}
-                onKeyDown={onGridKeyDown}
-              >
-                {WEEKDAYS.map((w) => (
-                  <Weekday key={w} aria-hidden="true">
-                    {w}
-                  </Weekday>
-                ))}
-                {cells.map((cell) => {
-                  const key = toKey(cell);
-                  const isFocusTarget =
-                    focused.y === cell.y && focused.m === cell.m && focused.d === cell.d;
-                  const inView = focused.y === view.y && focused.m === view.m;
-                  return (
-                    <Cell
-                      key={key}
-                      $range={rangePart(key)}
-                      style={cell.d === 1 ? { gridColumnStart: firstColumn } : undefined}
-                    >
-                      <Day
-                        type="button"
-                        data-date={key}
-                        $selected={key === selectedKey}
-                        $anchor={key === otherKey && key !== selectedKey}
-                        $today={key === todayKey}
-                        disabled={isDisabledDay(cell)}
-                        aria-pressed={key === selectedKey}
-                        aria-current={key === todayKey ? "date" : undefined}
-                        aria-label={`${cell.y}년 ${cell.m}월 ${cell.d}일`}
-                        tabIndex={isFocusTarget || (!inView && cell.d === 1) ? 0 : -1}
-                        onClick={() => pick(cell)}
-                      >
-                        {cell.d}
-                      </Day>
-                    </Cell>
-                  );
-                })}
-              </Grid>
-
-              {withTime ? (
-                <TimeRow>
-                  <span>시간</span>
-                  <TimeSelect
-                    aria-label="시"
-                    value={time?.h ?? 0}
-                    disabled={!selected}
-                    onChange={(e) => selected && emit(selected, Number(e.target.value))}
+                  <Grid
+                    ref={gridRef}
+                    role="group"
+                    aria-label={`${view.y}년 ${view.m}월`}
+                    onKeyDown={onGridKeyDown}
                   >
-                    {HOURS.map((h) => (
-                      <option key={h} value={h}>
-                        {pad(h)}시
-                      </option>
+                    {WEEKDAYS.map((w) => (
+                      <Weekday key={w} aria-hidden="true">
+                        {w}
+                      </Weekday>
                     ))}
-                  </TimeSelect>
-                  <TimeSelect
-                    aria-label="분"
-                    value={time?.min ?? 0}
-                    disabled={!selected}
-                    onChange={(e) => selected && emit(selected, undefined, Number(e.target.value))}
-                  >
-                    {minuteOptions.map((m) => (
-                      <option key={m} value={m}>
-                        {pad(m)}분
-                      </option>
-                    ))}
-                  </TimeSelect>
-                </TimeRow>
-              ) : null}
+                    {cells.map((cell) => {
+                      const key = toKey(cell);
+                      const isFocusTarget =
+                        focused.y === cell.y && focused.m === cell.m && focused.d === cell.d;
+                      const inView = focused.y === view.y && focused.m === view.m;
+                      return (
+                        <Cell
+                          key={key}
+                          $range={rangePart(key)}
+                          style={cell.d === 1 ? { gridColumnStart: firstColumn } : undefined}
+                        >
+                          <Day
+                            type="button"
+                            data-date={key}
+                            $selected={key === selectedKey}
+                            $anchor={key === otherKey && key !== selectedKey}
+                            $today={key === todayKey}
+                            disabled={isDisabledDay(cell)}
+                            aria-pressed={key === selectedKey}
+                            aria-current={key === todayKey ? "date" : undefined}
+                            aria-label={`${cell.y}년 ${cell.m}월 ${cell.d}일`}
+                            tabIndex={isFocusTarget || (!inView && cell.d === 1) ? 0 : -1}
+                            onClick={() => pick(cell)}
+                          >
+                            {cell.d}
+                          </Day>
+                        </Cell>
+                      );
+                    })}
+                  </Grid>
+                </CalendarPane>
+                {withTime ? (
+                  <TimePane>
+                    <TimeColumns
+                      hour={time?.h ?? null}
+                      minute={time?.min ?? null}
+                      minuteStep={minuteStep}
+                      disabled={!selected}
+                      onChange={(h, m) => selected && emit(selected, h, m)}
+                    />
+                  </TimePane>
+                ) : null}
+              </Body>
 
-              <Footer>
-                <FooterButton
+              <PopoverFooter>
+                <PopoverButton
                   type="button"
                   disabled={isDisabledDay(today)}
                   onClick={() => {
@@ -761,14 +603,14 @@ export function UIDateInput({
                   }}
                 >
                   오늘
-                </FooterButton>
+                </PopoverButton>
                 {withTime ? (
-                  <FooterButton type="button" $primary onClick={() => close()}>
+                  <PopoverButton type="button" $primary onClick={() => close()}>
                     완료
-                  </FooterButton>
+                  </PopoverButton>
                 ) : null}
-              </Footer>
-            </Popover>,
+              </PopoverFooter>
+            </PopoverSurface>,
             document.body,
           )
         : null}
