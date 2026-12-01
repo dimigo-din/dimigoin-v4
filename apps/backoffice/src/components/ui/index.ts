@@ -15,6 +15,7 @@ export * from "./atoms/TextButton.tsx";
 // Molecules
 export * from "./molecules/ButtonGroup.tsx";
 export * from "./molecules/ChipGroup.tsx";
+export * from "./molecules/DatePicker.tsx";
 export * from "./molecules/Header.tsx";
 export * from "./molecules/InputField.tsx";
 export * from "./molecules/ItemList.tsx";

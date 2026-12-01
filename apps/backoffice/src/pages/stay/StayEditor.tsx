@@ -11,7 +11,7 @@ import {
 } from "../../api/stay.ts";
 import Loading from "../../components/Loading.tsx";
 import UnsavedChangesBar from "../../components/UnsavedChangesBar.tsx";
-import { type BadgeTone, UIInput } from "../../components/ui";
+import { type BadgeTone, UIDateInput } from "../../components/ui";
 import { useToast } from "../../providers/ToastProvider.tsx";
 import { getErrorMessage } from "../../utils/error.ts";
 import { formatDateRange, getStayStatus, type StayStatus } from "../../utils/stayStatus.ts";
@@ -101,12 +101,12 @@ const validate = (form: StayForm): string | null => {
   return null;
 };
 
-const DateTimeInput = styled(UIInput)`
-  width: 230px;
+const DateTimeInput = styled(UIDateInput)`
+  width: 250px;
 `;
 
-const DateInput = styled(UIInput)`
-  width: 180px;
+const DateInput = styled(UIDateInput)`
+  width: 200px;
 `;
 
 // ─── 컴포넌트 ─────────────────────────────────────────────────────────────────
@@ -265,7 +265,8 @@ export default function StayEditor({
                     type="datetime-local"
                     aria-label={`${grade}학년 신청 시작`}
                     value={form.periods[grade].start}
-                    onChange={(e) => setPeriod(grade, "start", e.target.value)}
+                    rangeEnd={form.periods[grade].end}
+                    onChange={(v) => setPeriod(grade, "start", v)}
                   />
                   <RangeLabel>부터</RangeLabel>
                   <DateTimeInput
@@ -273,7 +274,8 @@ export default function StayEditor({
                     aria-label={`${grade}학년 신청 종료`}
                     value={form.periods[grade].end}
                     min={form.periods[grade].start || undefined}
-                    onChange={(e) => setPeriod(grade, "end", e.target.value)}
+                    rangeStart={form.periods[grade].start}
+                    onChange={(v) => setPeriod(grade, "end", v)}
                   />
                   <RangeLabel>까지</RangeLabel>
                 </GradeRow>
@@ -287,7 +289,8 @@ export default function StayEditor({
                   type="date"
                   aria-label="잔류 시작일"
                   value={form.from}
-                  onChange={(e) => setForm((f) => ({ ...f, from: e.target.value }))}
+                  rangeEnd={form.to}
+                  onChange={(v) => setForm((f) => ({ ...f, from: v }))}
                 />
                 <RangeLabel>부터</RangeLabel>
                 <DateInput
@@ -295,7 +298,8 @@ export default function StayEditor({
                   aria-label="잔류 종료일"
                   value={form.to}
                   min={form.from || undefined}
-                  onChange={(e) => setForm((f) => ({ ...f, to: e.target.value }))}
+                  rangeStart={form.from}
+                  onChange={(v) => setForm((f) => ({ ...f, to: v }))}
                 />
                 <RangeLabel>까지</RangeLabel>
               </RangeRow>

@@ -26,6 +26,7 @@ import UnsavedChangesBar from "../../components/UnsavedChangesBar.tsx";
 import {
   UIButton,
   UIChipGroup,
+  UIDateInput,
   UIField,
   UIIcon,
   UIIconButton,
@@ -300,11 +301,6 @@ const OutingCard = styled.div`
   padding: ${({ theme }) => `${theme.Component.Spacing[400]} ${theme.Component.Spacing[500]}`};
   border-radius: ${({ theme }) => theme.Component.Radius[400]};
   background-color: ${({ theme }) => theme.Colors.Components.Fill.Standard.Primary};
-
-  input[type="datetime-local"]::-webkit-calendar-picker-indicator,
-  input[type="date"]::-webkit-calendar-picker-indicator {
-    filter: ${({ theme }) => (theme.mode === "dark" ? "invert(1)" : "none")};
-  }
 `;
 
 const OutingModeRow = styled.div`
@@ -1329,9 +1325,7 @@ function ApplyStayPage() {
                                   : "하루 동안 외출로 처리됩니다."
                               }
                             >
-                              <UIInput
-                                type="date"
-                                leadingIcon="calendar_today"
+                              <UIDateInput
                                 aria-label="외출 날짜"
                                 value={outing.outing_date ?? ""}
                                 min={stayFrom}
@@ -1342,27 +1336,25 @@ function ApplyStayPage() {
                                   !!stayTo &&
                                   (outing.outing_date < stayFrom || outing.outing_date > stayTo)
                                 }
-                                onChange={(e) => {
-                                  outing.outing_date = e.target.value || null;
+                                onChange={(v) => {
+                                  outing.outing_date = v || null;
                                   modify();
                                 }}
-                                onFocus={(e) => (e.target as HTMLInputElement).showPicker?.()}
                               />
                             </UIField>
                           ) : (
                             <RangeRow>
                               <UIField title="시작">
-                                <UIInput
+                                <UIDateInput
                                   type="datetime-local"
                                   aria-label="외출 시작"
-                                  onChange={(e) => {
-                                    outing.from = fromLocalInput(e.target.value);
+                                  onChange={(v) => {
+                                    outing.from = fromLocalInput(v);
                                     outing.outing_date = null;
                                     modify();
                                   }}
-                                  onFocus={(e) => (e.target as HTMLInputElement).showPicker?.()}
                                   value={toLocalInput(outing.from)}
-                                  step={600}
+                                  rangeEnd={toLocalInput(outing.to)}
                                   min="2025-01-01T00:00"
                                 />
                               </UIField>
@@ -1370,17 +1362,16 @@ function ApplyStayPage() {
                                 <UIIcon name="arrow_forward" size={20} />
                               </RangeArrow>
                               <UIField title="종료">
-                                <UIInput
+                                <UIDateInput
                                   type="datetime-local"
                                   aria-label="외출 종료"
-                                  onChange={(e) => {
-                                    outing.to = fromLocalInput(e.target.value);
+                                  onChange={(v) => {
+                                    outing.to = fromLocalInput(v);
                                     outing.outing_date = null;
                                     modify();
                                   }}
-                                  onFocus={(e) => (e.target as HTMLInputElement).showPicker?.()}
                                   value={toLocalInput(outing.to)}
-                                  step={600}
+                                  rangeStart={toLocalInput(outing.from)}
                                   min="2025-01-01T00:00"
                                 />
                               </UIField>

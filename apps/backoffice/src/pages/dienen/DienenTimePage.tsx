@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import styled from "styled-components";
 import { getMealTimeline, type MealTimelineData } from "../../api/dienen.ts";
-import { UIButton, UIHeader, UIInput, UISectionHeader, UIValueList } from "../../components/ui";
+import { UIButton, UIDateInput, UIHeader, UISectionHeader, UIValueList } from "../../components/ui";
 import { EmptyState, PageContainer, Panel, Toolbar } from "../../layouts/PageLayout.tsx";
 import { useToast } from "../../providers/ToastProvider.tsx";
 
@@ -15,7 +15,7 @@ const GradeGrid = styled.div`
   }
 `;
 
-const DateInput = styled(UIInput)`
+const DateInput = styled(UIDateInput)`
   width: 240px;
 
   @media (max-width: 900px) {
@@ -70,7 +70,7 @@ export default function DienenTimePage() {
             leadingIcon="calendar_today"
             aria-label="조회 날짜"
             value={date}
-            onChange={(e) => setDate(e.target.value)}
+            onChange={setDate}
           />
           <UIButton leadingIcon="search" onClick={fetchTimeline} disabled={isLoading}>
             조회
