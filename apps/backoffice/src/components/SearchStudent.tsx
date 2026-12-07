@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import styled from "styled-components";
 import { getPersonalInformation, type PersonalInformation } from "../api/auth.ts";
 import { searchUser, type User } from "../api/user.ts";
@@ -56,6 +56,21 @@ interface SearchStudentProps {
   setNameSearch?: (name: string) => void;
 }
 
+const pad2 = (n: number | null | undefined) => String(n ?? "").padStart(2, "0");
+
+/** "1101 홍길동". 학번을 모르면 이름만 */
+export const studentLabel = (u: Partial<User & PersonalInformation>) =>
+  u.grade && u.class && u.number
+    ? `${u.grade}${u.class}${pad2(u.number)} ${u.name}`
+    : (u.name ?? "");
+
+/** 학번을 모를 때 보조 정보 (학년 · 반) */
+const studentMeta = (u: Partial<User & PersonalInformation>) => {
+  if (u.grade && u.class && u.number) return "";
+  const parts = [u.grade ? `${u.grade}학년` : "", u.class ? `${u.class}반` : ""];
+  return parts.filter(Boolean).join(" · ");
+};
+
 function SearchStudent({
   setNewUser,
   nameResults,
@@ -66,38 +81,36 @@ function SearchStudent({
   setNameSearch,
 }: SearchStudentProps) {
   const [isSuggestOpen, setIsSuggestOpen] = useState(false);
+  /** 목록에서 고른 뒤 입력칸에 채운 글자. 이 글자로는 다시 검색하지 않음 */
+  const pickedLabel = useRef<string | null>(null);
 
   useEffect(() => {
-    setIsSuggestOpen(!!nameSearch);
+    setIsSuggestOpen(!!nameSearch && nameSearch !== pickedLabel.current);
   }, [nameSearch]);
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: 검색어가 바뀔 때만 검색
   useEffect(() => {
-    if (!nameSearch) {
-      setNameResults([]);
+    if (!nameSearch || nameSearch === pickedLabel.current) {
+      if (!nameSearch) setNameResults([]);
       return;
     }
+    pickedLabel.current = null;
     let alive = true;
     const t = setTimeout(async () => {
+      setNameLoading(true);
       try {
-        setNameLoading(true);
-        const res = await searchUser(nameSearch);
+        const res = (await searchUser(nameSearch)) ?? [];
+        // 이 브라우저에 저장된 개인정보(학번 등)가 있으면 합치고, 없어도 검색 결과는 그대로 보여줌
+        const personals = await getPersonalInformation(res.map((r) => r.email));
         if (!alive) return;
-        if (res) {
-          getPersonalInformation(res.map((r) => r.email)).then((u) => {
-            setNameResults(
-              res.map((r, i) => {
-                return u[i] ? { ...r, ...u[i] } : null;
-              }) as (User & PersonalInformation)[],
-            );
-          });
-        } else {
-          setNameResults([]);
-        }
+        setNameResults(
+          res.map((r, i) => ({ ...r, ...(personals[i] ?? {}) }) as User & PersonalInformation),
+        );
       } catch (e) {
         console.error(e);
-        setNameResults([]);
+        if (alive) setNameResults([]);
       } finally {
-        setNameLoading(false);
+        if (alive) setNameLoading(false);
       }
     }, 180);
     return () => {
@@ -113,7 +126,7 @@ function SearchStudent({
         leadingIcon="search"
         placeholder="학생 이름을 입력해주세요."
         aria-label="학생 검색"
-        onFocus={() => setIsSuggestOpen(!!nameSearch)}
+        onFocus={() => setIsSuggestOpen(!!nameSearch && nameSearch !== pickedLabel.current)}
         onBlur={() => setTimeout(() => setIsSuggestOpen(false), 120)}
         onChange={(e) => setNameSearch?.(e.target.value)}
         onClear={() => setNameSearch?.("")}
@@ -128,26 +141,25 @@ function SearchStudent({
             </SuggestItem>
           )}
           {!nameLoading &&
-            nameResults
-              .slice(0, 12)
-              .filter(Boolean)
-              .map((u) => (
+            nameResults.slice(0, 12).map((u) => {
+              const meta = studentMeta(u);
+              return (
                 <SuggestItem
                   key={u.id}
                   onMouseDown={(e) => {
                     e.preventDefault();
+                    const label = studentLabel(u);
+                    pickedLabel.current = label;
                     setNewUser(u);
-                    setNameSearch?.(`${u.grade}${u.class}${("0" + u.number).slice(-2)} ${u.name}`);
+                    setNameSearch?.(label);
                     setIsSuggestOpen(false);
                   }}
                 >
-                  <span>
-                    {u.grade}
-                    {u.class}
-                    {("0" + u.number).slice(-2)} {u.name}
-                  </span>
+                  <span>{studentLabel(u)}</span>
+                  {meta ? <span className="meta">{meta}</span> : null}
                 </SuggestItem>
-              ))}
+              );
+            })}
           {!nameLoading && nameResults.length === 0 && nameSearch && (
             <SuggestItem key="empty" onMouseDown={(e) => e.preventDefault()}>
               <span>검색 결과가 없습니다</span>
