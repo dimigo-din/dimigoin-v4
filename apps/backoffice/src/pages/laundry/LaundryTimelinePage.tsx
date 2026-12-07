@@ -23,6 +23,7 @@ import {
 } from "../../components/ui";
 import { Panel } from "../../layouts/PageLayout.tsx";
 import { useToast } from "../../providers/ToastProvider.tsx";
+import { mobile } from "../../styles/media.ts";
 import { typo } from "../../styles/mixins.ts";
 
 const Wrapper = styled.div`
@@ -40,6 +41,8 @@ const Wrapper = styled.div`
   }
 
   @media (max-width: 900px) {
+    height: auto;
+    min-height: 100%;
     flex-direction: column;
     padding: ${({ theme }) => theme.Component.Spacing[300]};
   }
@@ -80,6 +83,7 @@ const TimelineDetail = styled.div`
     height: auto;
     min-height: 360px;
     padding: ${({ theme }) => theme.Component.Spacing[300]};
+    overflow: visible;
   }
 `;
 
@@ -104,6 +108,10 @@ const Time = styled.div`
 
 const TimeInput = styled(UITimeInput)`
   width: 150px;
+
+  ${mobile} {
+    width: 100%;
+  }
 `;
 
 const GradeCheckGroup = styled.div`
@@ -122,6 +130,10 @@ const MachineList = styled.div`
   margin-left: ${({ theme }) => theme.Component.Spacing[300]};
   padding-left: ${({ theme }) => theme.Component.Spacing[300]};
   border-left: 2px solid ${({ theme }) => theme.Colors.Line.Divider};
+
+  ${mobile} {
+    margin-left: ${({ theme }) => theme.Component.Spacing[100]};
+  }
 `;
 
 const MachineRow = styled.div`
@@ -140,6 +152,10 @@ const MachineRow = styled.div`
 
 const AddMachineSelect = styled(UISelect)`
   max-width: 360px;
+
+  ${mobile} {
+    max-width: none;
+  }
 `;
 
 const Notice = styled.div`

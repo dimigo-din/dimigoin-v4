@@ -26,6 +26,7 @@ import {
 } from "../../components/ui";
 import { EmptyState, Panel } from "../../layouts/PageLayout.tsx";
 import { useToast } from "../../providers/ToastProvider.tsx";
+import { mobile } from "../../styles/media.ts";
 
 const Wrapper = styled.div`
   height: 100%;
@@ -41,7 +42,10 @@ const Wrapper = styled.div`
     padding: ${({ theme }) => theme.Component.Spacing[400]};
   }
 
+  /* 좁은 화면: 한 줄로 쌓고 페이지 전체가 스크롤 */
   @media (max-width: 900px) {
+    height: auto;
+    min-height: 100%;
     flex-direction: column;
     padding: ${({ theme }) => theme.Component.Spacing[300]};
   }
@@ -56,6 +60,12 @@ const ControllerBox = styled.div`
   display: flex;
   flex-direction: column;
   gap: ${({ theme }) => theme.Component.Spacing[400]};
+
+  @media (max-width: 900px) {
+    flex: 0 0 auto;
+    height: auto;
+    overflow: visible;
+  }
 `;
 
 const BodyBox = styled.div`
@@ -72,8 +82,19 @@ const BodyBox = styled.div`
   border-radius: ${({ theme }) => theme.Component.Radius[400]};
 
   @media (max-width: 900px) {
+    flex: 0 0 auto;
     width: 100%;
-    min-height: 360px;
+    height: auto;
+  }
+
+  /* 휴대폰: 세탁기 목록과 시간표를 위아래로 */
+  ${mobile} {
+    flex-direction: column;
+
+    > hr {
+      width: 100%;
+      height: 1px;
+    }
   }
 `;
 
@@ -86,6 +107,16 @@ const LaundryListContainer = styled.div`
   flex-direction: column;
   gap: ${({ theme }) => theme.Component.Spacing[200]};
   overflow-y: auto;
+
+  @media (max-width: 900px) {
+    height: auto;
+    max-height: 60dvh;
+  }
+
+  ${mobile} {
+    flex: 0 0 auto;
+    max-height: 45dvh;
+  }
 `;
 
 function LaundryApplyPage() {

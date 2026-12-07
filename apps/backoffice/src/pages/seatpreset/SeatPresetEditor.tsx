@@ -12,6 +12,7 @@ import Loading from "../../components/Loading.tsx";
 import UnsavedChangesBar from "../../components/UnsavedChangesBar.tsx";
 import { UIControl, UITextButton } from "../../components/ui";
 import { useToast } from "../../providers/ToastProvider.tsx";
+import { mobile } from "../../styles/media.ts";
 import { interaction, typo } from "../../styles/mixins.ts";
 import { getErrorMessage } from "../../utils/error.ts";
 import {
@@ -81,6 +82,10 @@ const ZoneGrid = styled.div`
 
   @media (max-width: 1300px) {
     grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  ${mobile} {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 `;
 

@@ -1,5 +1,6 @@
 import styled from "styled-components";
 import { UIBadge, UIButton, UIInput, UISelect } from "../../components/ui";
+import { mobile } from "../../styles/media.ts";
 import { interaction, typo } from "../../styles/mixins.ts";
 
 /** 잔류 관리 화면 공통 스타일 (편집기 · 목록) */
@@ -12,6 +13,10 @@ export const Area = styled.section`
   padding: ${({ theme }) => theme.Component.Spacing[500]};
   border-radius: ${({ theme }) => theme.Component.Radius[600]};
   background-color: ${({ theme }) => theme.Colors.Background.Standard.Secondary};
+
+  ${mobile} {
+    padding: ${({ theme }) => theme.Component.Spacing[400]};
+  }
 `;
 
 export const TitleBar = styled(Area)`
@@ -20,6 +25,10 @@ export const TitleBar = styled(Area)`
   justify-content: space-between;
   gap: ${({ theme }) => theme.Component.Spacing[300]};
   padding: ${({ theme }) => `${theme.Component.Spacing[400]} ${theme.Component.Spacing[500]}`};
+
+  ${mobile} {
+    padding: ${({ theme }) => theme.Component.Spacing[400]};
+  }
 `;
 
 export const TitleText = styled.h2`
@@ -51,6 +60,10 @@ export const Card = styled.div`
   padding: ${({ theme }) => theme.Component.Spacing[500]};
   border-radius: ${({ theme }) => theme.Component.Radius[400]};
   background-color: ${({ theme }) => theme.Colors.Components.Fill.Standard.Primary};
+
+  ${mobile} {
+    padding: ${({ theme }) => theme.Component.Spacing[400]};
+  }
 `;
 
 export const CardRow = styled(Card)`
@@ -119,14 +132,31 @@ export const DayTime = styled.span`
   align-items: center;
   flex-wrap: nowrap;
   gap: ${({ theme }) => theme.Component.Spacing[200]};
+
+  ${mobile} {
+    flex: 1 1 100%;
+    min-width: 0;
+  }
 `;
 
 export const DaySelect = styled(UISelect)`
   width: 130px;
+
+  ${mobile} {
+    flex: 1 1 0;
+    width: auto;
+    min-width: 0;
+  }
 `;
 
 export const HourSelect = styled(UISelect)`
   width: 120px;
+
+  ${mobile} {
+    flex: 1 1 0;
+    width: auto;
+    min-width: 0;
+  }
 `;
 
 export const NameInput = styled(UIInput)`

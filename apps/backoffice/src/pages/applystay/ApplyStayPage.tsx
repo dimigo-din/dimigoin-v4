@@ -220,6 +220,8 @@ const EditorEmpty = styled.div`
 `;
 
 const SeatBox = styled.div`
+  --seat-w: max(4.5dvw, 48px);
+
   flex: 0 0 auto;
   height: 260px;
   width: 100%;
@@ -235,7 +237,7 @@ const SeatRow = styled.div<{ $seat: string | null }>`
 
   > span {
     display: inline-block;
-    width: 4.5dvw;
+    width: var(--seat-w);
     padding: ${({ theme }) => theme.Component.Spacing[300]} 0;
     margin: ${({ theme }) => theme.Component.Spacing[100]};
     border-radius: ${({ theme }) => theme.Component.Radius[300]};
@@ -1148,7 +1150,7 @@ function ApplyStayPage() {
                         <>
                           {renderSection(seatLayout.left_columns)}
                           <SeatDivider />
-                          <div style={{ paddingLeft: "calc(9 * (4.5dvw + 8px) + 20px)" }}>
+                          <div style={{ paddingLeft: "calc(9 * (var(--seat-w) + 8px) + 20px)" }}>
                             {renderSection(seatLayout.right_columns)}
                           </div>
                         </>

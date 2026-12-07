@@ -32,6 +32,8 @@ const Wrapper = styled.div`
   }
 
   @media (max-width: 900px) {
+    height: auto;
+    min-height: 100%;
     flex-direction: column;
     padding: ${({ theme }) => theme.Component.Spacing[300]};
   }
@@ -52,6 +54,7 @@ const StayApplyContainer = styled.div`
 
   @media (max-width: 900px) {
     width: 100%;
+    height: auto;
     min-height: 360px;
   }
 `;
@@ -64,9 +67,17 @@ const ControllerContainer = styled.div`
   flex-direction: column;
   gap: ${({ theme }) => theme.Component.Spacing[400]};
   overflow-y: auto;
+
+  @media (max-width: 900px) {
+    flex: 0 0 auto;
+    overflow: visible;
+  }
 `;
 
 const SeatBox = styled.div`
+  --seat-w: max(4.5dvw, 52px);
+  --seat-h: max(3.5dvw, 60px);
+
   flex: 0 0 auto;
   height: 100%;
   width: 100%;
@@ -84,8 +95,8 @@ const SeatRow = styled.div`
     align-items: center;
     white-space: pre-line;
 
-    width: 4.5dvw;
-    height: 3.5dvw;
+    width: var(--seat-w);
+    height: var(--seat-h);
     padding: ${({ theme }) => theme.Component.Spacing[100]};
     margin: ${({ theme }) => theme.Component.Spacing[100]};
 
@@ -316,7 +327,7 @@ function ViewStaySeatPage() {
                   <>
                     {renderSection(seatLayout.left_columns)}
                     <SeatDivider />
-                    <div style={{ paddingLeft: "calc(9 * (4.5dvw + 8px) + 20px)" }}>
+                    <div style={{ paddingLeft: "calc(9 * (var(--seat-w) + 8px) + 20px)" }}>
                       {renderSection(seatLayout.right_columns)}
                     </div>
                   </>

@@ -9,6 +9,7 @@ import {
 import { UIButton, UIIcon, UIItemList, UISectionHeader } from "../../components/ui";
 import { EmptyState, PageContainer } from "../../layouts/PageLayout.tsx";
 import { useToast } from "../../providers/ToastProvider.tsx";
+import { mobile } from "../../styles/media.ts";
 import { typo } from "../../styles/mixins.ts";
 
 const ContentWrapper = styled.div`
@@ -154,12 +155,21 @@ const ThumbnailButton = styled.button`
       width: 96px;
       height: 64px;
     }
+
+    ${mobile} {
+      width: 72px;
+      height: 48px;
+    }
   }
 `;
 
 const Actions = styled.div`
   display: flex;
   gap: ${({ theme }) => theme.Component.Spacing[200]};
+
+  ${mobile} {
+    flex-direction: column;
+  }
 `;
 
 const GRADES = [1, 2, 3] as const;

@@ -13,6 +13,7 @@ import Loading from "../../components/Loading.tsx";
 import UnsavedChangesBar from "../../components/UnsavedChangesBar.tsx";
 import { type BadgeTone, UIDateInput } from "../../components/ui";
 import { useToast } from "../../providers/ToastProvider.tsx";
+import { mobile } from "../../styles/media.ts";
 import { getErrorMessage } from "../../utils/error.ts";
 import { formatDateRange, getStayStatus, type StayStatus } from "../../utils/stayStatus.ts";
 import {
@@ -103,10 +104,22 @@ const validate = (form: StayForm): string | null => {
 
 const DateTimeInput = styled(UIDateInput)`
   width: 250px;
+
+  ${mobile} {
+    flex: 1 1 200px;
+    width: auto;
+    min-width: 0;
+  }
 `;
 
 const DateInput = styled(UIDateInput)`
   width: 200px;
+
+  ${mobile} {
+    flex: 1 1 160px;
+    width: auto;
+    min-width: 0;
+  }
 `;
 
 // ─── 컴포넌트 ─────────────────────────────────────────────────────────────────

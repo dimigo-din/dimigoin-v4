@@ -37,6 +37,7 @@ const TableWrapper = styled.div`
 
 const StyledTable = styled.table`
   width: 100%;
+  min-width: 640px;
   border-collapse: collapse;
   table-layout: fixed;
 
