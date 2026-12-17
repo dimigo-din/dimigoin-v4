@@ -39,7 +39,7 @@ const Counter = styled.div`
 `;
 
 const CounterValue = styled.output`
-  min-width: 64px;
+  min-width: 4rem;
   text-align: center;
   color: ${({ theme }) => theme.Colors.Content.Standard.Primary};
   ${typo("Headline", "strong")}

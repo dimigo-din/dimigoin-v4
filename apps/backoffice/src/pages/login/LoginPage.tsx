@@ -9,8 +9,8 @@ import { parseJwt } from "../../utils/jwt.ts";
 import LoginLayout from "./LoginLayout.tsx";
 
 const GoogleMark = styled(GoogleLogo)`
-  width: 20px;
-  height: 20px;
+  width: 1.25rem;
+  height: 1.25rem;
 `;
 
 function LoginPage() {

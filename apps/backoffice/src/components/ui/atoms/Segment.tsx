@@ -10,7 +10,7 @@ const Root = styled.button<{ $active: boolean }>`
   align-items: center;
   justify-content: center;
   gap: ${({ theme }) => theme.Component.Spacing[200]};
-  padding: 8px 12px;
+  padding: 0.5rem 0.75rem;
   border: 0;
   border-radius: ${({ theme }) => theme.Component.Radius[300]};
   background-color: ${({ theme, $active }) =>

@@ -3,7 +3,7 @@ import styled from "styled-components";
 
 export type DividerSize = "Large" | "Medium" | "Small";
 
-const height: Record<DividerSize, string> = { Large: "8px", Medium: "4px", Small: "1px" };
+const height: Record<DividerSize, string> = { Large: "0.5rem", Medium: "0.25rem", Small: "1px" };
 
 const Root = styled.hr<{ $size: DividerSize; $vertical: boolean }>`
   flex-shrink: 0;

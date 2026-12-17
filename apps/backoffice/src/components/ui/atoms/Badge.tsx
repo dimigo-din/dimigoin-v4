@@ -58,7 +58,7 @@ const Root = styled.span<{ $shape: BadgeShape; $size: BadgeSize; $tone: BadgeTon
     const p = palette(theme, $tone);
     const r = theme.Component.Radius;
     if ($shape === "Circular") {
-      const d = $size === "Large" ? "6px" : "4px";
+      const d = $size === "Large" ? "0.375rem" : "0.25rem";
       return css`
         width: ${d};
         height: ${d};
@@ -67,11 +67,11 @@ const Root = styled.span<{ $shape: BadgeShape; $size: BadgeSize; $tone: BadgeTon
       `;
     }
     if ($shape === "CircularText") {
-      const d = $size === "Large" ? "20px" : "16px";
+      const d = $size === "Large" ? "1.25rem" : "1rem";
       return css`
         min-width: ${d};
         height: ${d};
-        padding: 0 4px;
+        padding: 0 0.25rem;
         border-radius: ${$size === "Large" ? r[500] : r[400]};
         background-color: ${p.bg};
         color: ${p.fg};
@@ -79,8 +79,8 @@ const Root = styled.span<{ $shape: BadgeShape; $size: BadgeSize; $tone: BadgeTon
       `;
     }
     return css`
-      gap: ${$size === "Large" ? "4px" : "2px"};
-      padding: ${$size === "Large" ? "2px 6px" : "2px 4px"};
+      gap: ${$size === "Large" ? "0.25rem" : "0.125rem"};
+      padding: ${$size === "Large" ? "0.125rem 0.375rem" : "0.125rem 0.25rem"};
       border-radius: ${$size === "Large" ? r[200] : r[100]};
       background-color: ${p.bg};
       color: ${p.fg};

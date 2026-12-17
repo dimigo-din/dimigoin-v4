@@ -6,9 +6,9 @@ import { type IconName, UIIcon } from "../atoms/Icon.tsx";
 export type SectionHeaderSize = "Small" | "Medium" | "Large";
 
 const spec = {
-  Small: { gap: "8px", icon: 16, font: "Callout", weight: "regular" },
-  Medium: { gap: "12px", icon: 16, font: "Headline", weight: "strong" },
-  Large: { gap: "12px", icon: 20, font: "Title", weight: "strong" },
+  Small: { gap: "0.5rem", icon: 16, font: "Callout", weight: "regular" },
+  Medium: { gap: "0.75rem", icon: 16, font: "Headline", weight: "strong" },
+  Large: { gap: "0.75rem", icon: 20, font: "Title", weight: "strong" },
 } as const;
 
 const Root = styled.div`

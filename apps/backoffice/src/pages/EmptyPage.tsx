@@ -21,8 +21,8 @@ const Title = styled.div`
   ${typo("Title", "strong")}
 
   > svg {
-    height: 28px;
-    width: 28px;
+    height: 1.75rem;
+    width: 1.75rem;
   }
 `;
 

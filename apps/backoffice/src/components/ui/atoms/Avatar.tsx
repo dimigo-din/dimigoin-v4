@@ -6,9 +6,9 @@ export type AvatarKind = "Person" | "Classroom";
 export type AvatarSize = "Small" | "Medium" | "Large";
 
 const spec = {
-  Small: { box: "24px", icon: 20, radius: "200" },
-  Medium: { box: "48px", icon: 40, radius: "400" },
-  Large: { box: "72px", icon: 60, radius: "600" },
+  Small: { box: "1.5rem", icon: 20, radius: "200" },
+  Medium: { box: "3rem", icon: 40, radius: "400" },
+  Large: { box: "4.5rem", icon: 60, radius: "600" },
 } as const;
 
 const Root = styled.span<{ $kind: AvatarKind; $size: AvatarSize }>`

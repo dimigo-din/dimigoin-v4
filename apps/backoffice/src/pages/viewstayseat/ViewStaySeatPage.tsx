@@ -55,7 +55,7 @@ const StayApplyContainer = styled.div`
   @media (max-width: 900px) {
     width: 100%;
     height: auto;
-    min-height: 360px;
+    min-height: 22.5rem;
   }
 `;
 
@@ -75,8 +75,8 @@ const ControllerContainer = styled.div`
 `;
 
 const SeatBox = styled.div`
-  --seat-w: max(4.5dvw, 52px);
-  --seat-h: max(3.5dvw, 60px);
+  --seat-w: max(4.5dvw, 3.25rem);
+  --seat-h: max(3.5dvw, 3.75rem);
 
   flex: 0 0 auto;
   height: 100%;
@@ -143,8 +143,8 @@ const Legend = styled.div`
 
   > span::before {
     content: "";
-    width: 10px;
-    height: 10px;
+    width: 0.625rem;
+    height: 0.625rem;
     border-radius: ${({ theme }) => theme.Component.Radius[100]};
     background-color: var(--legend);
   }
@@ -282,7 +282,7 @@ function ViewStaySeatPage() {
                     grouped.push(columns.slice(i, i + 2));
                   }
                   return grouped.map((group, idx) => (
-                    <div key={idx} style={{ marginBottom: "16px" }}>
+                    <div key={idx} style={{ marginBottom: "1rem" }}>
                       {group.map((col) => {
                         const row = Array.from(
                           { length: col.max_row },
@@ -302,7 +302,7 @@ function ViewStaySeatPage() {
                                   style={{
                                     marginRight:
                                       (seatIdx + 1) % 9 === 0 && seatIdx !== row.length - 1
-                                        ? "20px"
+                                        ? "1.25rem"
                                         : undefined,
                                   }}
                                 >
@@ -327,7 +327,7 @@ function ViewStaySeatPage() {
                   <>
                     {renderSection(seatLayout.left_columns)}
                     <SeatDivider />
-                    <div style={{ paddingLeft: "calc(9 * (var(--seat-w) + 8px) + 20px)" }}>
+                    <div style={{ paddingLeft: "calc(9 * (var(--seat-w) + 0.5rem) + 1.25rem)" }}>
                       {renderSection(seatLayout.right_columns)}
                     </div>
                   </>

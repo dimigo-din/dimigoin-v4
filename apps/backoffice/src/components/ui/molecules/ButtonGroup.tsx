@@ -23,7 +23,7 @@ const Buttons = styled.div<{ $direction: "row" | "column" }>`
 
 const Sub = styled.p`
   margin: 0;
-  padding: 4px 4px 0;
+  padding: 0.25rem 0.25rem 0;
   text-align: center;
   color: ${({ theme }) => theme.Colors.Content.Standard.Secondary};
   ${typo("Footnote", "weak")}

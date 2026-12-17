@@ -6,8 +6,8 @@ const Root = styled.button<{ $checked: boolean }>`
   display: inline-flex;
   align-items: center;
   gap: ${({ theme }) => theme.Component.Spacing[200]};
-  min-height: 28px;
-  padding: 2px 4px;
+  min-height: 1.75rem;
+  padding: 0.125rem 0.25rem;
   border: 0;
   border-radius: ${({ theme }) => theme.Component.Radius[200]};
   background: transparent;
@@ -20,8 +20,8 @@ const Root = styled.button<{ $checked: boolean }>`
 
 /** Atom / Control `Type=CheckFill` 의 시각 표현 */
 const Box = styled.span<{ $checked: boolean }>`
-  width: 20px;
-  height: 20px;
+  width: 1.25rem;
+  height: 1.25rem;
   flex-shrink: 0;
   display: inline-flex;
   align-items: center;

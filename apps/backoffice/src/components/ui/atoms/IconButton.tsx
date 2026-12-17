@@ -21,8 +21,8 @@ export interface UIIconButtonProps extends ButtonHTMLAttributes<HTMLButtonElemen
 }
 
 const spec = {
-  Large: { padding: "6px", radius: "700", icon: 24, badgeOffset: "-3px" },
-  Medium: { padding: "4px", radius: "600", icon: 20, badgeOffset: "-2px" },
+  Large: { padding: "0.375rem", radius: "700", icon: 24, badgeOffset: "-0.1875rem" },
+  Medium: { padding: "0.25rem", radius: "600", icon: 20, badgeOffset: "-0.125rem" },
 } as const;
 
 const surface = (theme: DefaultTheme, tone: IconButtonTone) => {
@@ -67,7 +67,7 @@ const Root = styled.button<{ $size: IconButtonSize; $tone: IconButtonTone }>`
   padding: ${({ $size, $tone }) => ($tone.startsWith("Badged") ? "0" : spec[$size].padding)};
   border-radius: ${({ theme, $size }) => theme.Component.Radius[spec[$size].radius]};
   ${({ theme, $tone }) => surface(theme, $tone)}
-  ${({ $tone, $size }) => interaction($tone.startsWith("Badged") ? ($size === "Large" ? "-6px" : "-4px") : "0px")}
+  ${({ $tone, $size }) => interaction($tone.startsWith("Badged") ? ($size === "Large" ? "-0.375rem" : "-0.25rem") : "0px")}
 
   &:disabled {
     opacity: 0.2;
@@ -79,19 +79,19 @@ const Dot = styled.span<{ $size: IconButtonSize }>`
   position: absolute;
   top: ${({ $size }) => spec[$size].badgeOffset};
   right: ${({ $size }) => spec[$size].badgeOffset};
-  width: ${({ $size }) => ($size === "Large" ? "6px" : "4px")};
-  height: ${({ $size }) => ($size === "Large" ? "6px" : "4px")};
+  width: ${({ $size }) => ($size === "Large" ? "0.375rem" : "0.25rem")};
+  height: ${({ $size }) => ($size === "Large" ? "0.375rem" : "0.25rem")};
   border-radius: ${({ theme }) => theme.Component.Radius[100]};
   background-color: ${({ theme }) => theme.Colors.Components.Fill.Inverted.Primary};
 `;
 
 const TextBadge = styled.span<{ $size: IconButtonSize }>`
   position: absolute;
-  left: ${({ $size }) => ($size === "Large" ? "20px" : "18px")};
-  top: ${({ $size }) => ($size === "Large" ? "-16px" : "-14px")};
-  min-width: ${({ $size }) => ($size === "Large" ? "20px" : "16px")};
-  height: ${({ $size }) => ($size === "Large" ? "20px" : "16px")};
-  padding: ${({ $size }) => ($size === "Large" ? "0 4px" : "0 4px")};
+  left: ${({ $size }) => ($size === "Large" ? "1.25rem" : "1.125rem")};
+  top: ${({ $size }) => ($size === "Large" ? "-1rem" : "-0.875rem")};
+  min-width: ${({ $size }) => ($size === "Large" ? "1.25rem" : "1rem")};
+  height: ${({ $size }) => ($size === "Large" ? "1.25rem" : "1rem")};
+  padding: ${({ $size }) => ($size === "Large" ? "0 0.25rem" : "0 0.25rem")};
   display: inline-flex;
   align-items: center;
   justify-content: center;

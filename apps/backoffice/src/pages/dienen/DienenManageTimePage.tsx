@@ -4,7 +4,7 @@ import { PageContainer, Panel } from "../../layouts/PageLayout.tsx";
 export default function DienenManageTimePage() {
   return (
     <PageContainer>
-      <Panel $maxWidth="680px">
+      <Panel $maxWidth="42.5rem">
         <UIHeader
           title="급식 시간 관리"
           subTitle={

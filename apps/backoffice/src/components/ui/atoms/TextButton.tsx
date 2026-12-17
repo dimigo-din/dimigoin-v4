@@ -14,9 +14,9 @@ export interface UITextButtonProps extends ButtonHTMLAttributes<HTMLButtonElemen
 }
 
 const sizeSpec = {
-  Large: { min: "24px", gap: "8px", font: "Body", icon: 24 },
-  Medium: { min: "22px", gap: "6px", font: "Callout", icon: 20 },
-  Small: { min: "20px", gap: "4px", font: "Footnote", icon: 16 },
+  Large: { min: "1.5rem", gap: "0.5rem", font: "Body", icon: 24 },
+  Medium: { min: "1.375rem", gap: "0.375rem", font: "Callout", icon: 20 },
+  Small: { min: "1.25rem", gap: "0.25rem", font: "Footnote", icon: 16 },
 } as const;
 
 const Root = styled.button<{ $size: TextButtonSize; $tone: TextButtonTone }>`
@@ -39,7 +39,7 @@ const Root = styled.button<{ $size: TextButtonSize; $tone: TextButtonTone }>`
         ? theme.Colors.Core.Status.Negative
         : theme.Colors.Content.Standard.Primary};
   ${({ $size }) => typo(sizeSpec[$size].font, "weak")}
-  ${({ theme }) => interaction("-4px", theme.Component.Radius[200])}
+  ${({ theme }) => interaction("-0.25rem", theme.Component.Radius[200])}
   ${disabledStyle}
 `;
 

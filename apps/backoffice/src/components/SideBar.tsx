@@ -35,7 +35,7 @@ const Wrapper = styled.aside<{ $mobileOpen: boolean }>`
     left: 0;
     height: 100dvh;
     width: 78dvw;
-    max-width: 320px;
+    max-width: 20rem;
     border-radius: 0;
     transform: translateX(${({ $mobileOpen }) => ($mobileOpen ? "0" : "-100%")});
     transition: transform 220ms ease;
@@ -53,8 +53,8 @@ const Brand = styled.div`
   padding: 0 ${({ theme }) => theme.Component.Spacing[500]};
 
   > svg {
-    width: 32px;
-    height: 32px;
+    width: 2rem;
+    height: 2rem;
   }
 `;
 
@@ -119,7 +119,7 @@ const SectionTitle = styled.div<{ $selected: boolean }>`
   align-items: center;
   /* Figma GNB: 아이콘 32 · 간격 4 · 20px */
   gap: ${({ theme }) => theme.Component.Spacing[100]};
-  min-height: 40px;
+  min-height: 2.5rem;
   padding: 0 ${({ theme }) => theme.Component.Spacing[400]};
   color: ${({ theme, $selected }) =>
     $selected ? theme.Colors.Core.Brand.Primary : theme.Colors.Content.Standard.Tertiary};
@@ -134,9 +134,9 @@ const ItemList = styled.div`
 
 const ItemButton = styled.button<{ $selected: boolean }>`
   width: 100%;
-  min-height: 44px;
+  min-height: 2.75rem;
   /* 섹션 제목 글자와 같은 위치에서 시작 (16 + 아이콘 32 + 간격 4) */
-  padding: 0 ${({ theme }) => theme.Component.Spacing[400]} 0 52px;
+  padding: 0 ${({ theme }) => theme.Component.Spacing[400]} 0 3.25rem;
   border: 0;
   border-radius: ${({ theme }) => theme.Component.Radius[300]};
   text-align: left;

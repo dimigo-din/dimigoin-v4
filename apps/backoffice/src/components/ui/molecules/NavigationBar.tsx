@@ -8,7 +8,7 @@ export type NavigationBarType = "IndexLogo" | "IndexText" | "Page";
 
 const Root = styled.nav`
   width: 100%;
-  min-height: 66px;
+  min-height: 4.125rem;
   display: flex;
   align-items: center;
   gap: ${({ theme }) => theme.Component.Spacing[300]};
@@ -32,7 +32,7 @@ const Back = styled.button`
   background: transparent;
   color: inherit;
   cursor: pointer;
-  ${({ theme }) => interaction("-6px", theme.Component.Radius[300])}
+  ${({ theme }) => interaction("-0.375rem", theme.Component.Radius[300])}
 `;
 
 const Actions = styled.div`
@@ -47,8 +47,8 @@ const LogoBox = styled.span`
   display: inline-flex;
 
   > svg {
-    width: 32px;
-    height: 32px;
+    width: 2rem;
+    height: 2rem;
   }
 `;
 

@@ -103,20 +103,20 @@ const validate = (form: StayForm): string | null => {
 };
 
 const DateTimeInput = styled(UIDateInput)`
-  width: 250px;
+  width: 15.625rem;
 
   ${mobile} {
-    flex: 1 1 200px;
+    flex: 1 1 12.5rem;
     width: auto;
     min-width: 0;
   }
 `;
 
 const DateInput = styled(UIDateInput)`
-  width: 200px;
+  width: 12.5rem;
 
   ${mobile} {
-    flex: 1 1 160px;
+    flex: 1 1 10rem;
     width: auto;
     min-width: 0;
   }

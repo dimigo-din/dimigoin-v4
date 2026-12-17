@@ -23,11 +23,11 @@ export const InputFrame = styled.div<{
 }>`
   position: relative;
   width: 100%;
-  min-height: 48px;
+  min-height: 3rem;
   display: flex;
   align-items: ${({ $multiline }) => ($multiline ? "flex-start" : "center")};
   gap: ${({ theme }) => theme.Component.Spacing[200]};
-  padding: 11px 15px;
+  padding: 0.6875rem 0.9375rem;
   border-radius: ${({ theme }) => theme.Component.Radius[400]};
   border: 1px solid ${({ theme }) => theme.Colors.Line.Outline};
   background-color: ${({ theme }) => theme.Colors.Components.Fill.Standard.Primary};
@@ -108,13 +108,13 @@ const NativeSelect = styled.select`
   ${fieldReset}
   appearance: none;
   cursor: pointer;
-  padding-right: 32px;
-  margin-right: -32px;
+  padding-right: 2rem;
+  margin-right: -2rem;
 `;
 
 const NativeTextarea = styled.textarea`
   ${fieldReset}
-  min-height: 72px;
+  min-height: 4.5rem;
   resize: vertical;
 `;
 

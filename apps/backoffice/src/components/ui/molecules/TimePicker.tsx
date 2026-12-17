@@ -11,6 +11,7 @@ import {
 import { createPortal } from "react-dom";
 import styled, { css } from "styled-components";
 import { interaction, typo } from "../../../styles/mixins.ts";
+import { rem } from "../../../styles/units.ts";
 import { type IconName, UIIcon } from "../atoms/Icon.tsx";
 import { InputFrame } from "../atoms/Input.tsx";
 import {
@@ -43,13 +44,13 @@ export const minuteList = (step: number, current?: number | null) => {
 const Columns = styled.div<{ $height?: number }>`
   display: flex;
   gap: ${({ theme }) => theme.Component.Spacing[100]};
-  ${({ $height }) => ($height ? `height: ${$height}px;` : "")}
+  ${({ $height }) => ($height ? `height: ${rem($height)};` : "")}
 `;
 
 const Column = styled.div`
   display: flex;
   flex-direction: column;
-  width: 64px;
+  width: 4rem;
   min-height: 0;
 `;
 
@@ -66,18 +67,18 @@ const List = styled.div`
   min-height: 0;
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 0.125rem;
   overflow-y: auto;
   overscroll-behavior: contain;
   scrollbar-width: thin;
-  padding: 0 2px;
+  padding: 0 0.125rem;
   position: relative;
 `;
 
 const Item = styled.button<{ $selected: boolean }>`
   ${interaction()}
   flex-shrink: 0;
-  height: 36px;
+  height: 2.25rem;
   padding: 0;
   border: 0;
   border-radius: ${({ theme }) => theme.Component.Radius[300]};
@@ -96,7 +97,7 @@ const Item = styled.button<{ $selected: boolean }>`
     `}
 
   &:focus-visible {
-    box-shadow: inset 0 0 0 2px ${({ theme }) => theme.Colors.Core.Brand.Secondary};
+    box-shadow: inset 0 0 0 0.125rem ${({ theme }) => theme.Colors.Core.Brand.Secondary};
   }
 
   &:disabled {

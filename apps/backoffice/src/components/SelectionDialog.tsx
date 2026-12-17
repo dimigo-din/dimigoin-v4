@@ -44,8 +44,8 @@ const DialogBox = styled.div<{ $isClosing: boolean }>`
 
 const DialogPanel = styled.div<{ $isClosing: boolean }>`
   width: 45vw;
-  max-width: 960px;
-  min-width: 520px;
+  max-width: 60rem;
+  min-width: 32.5rem;
   height: 100%;
   background-color: ${({ theme }) => theme.Colors.Background.Standard.Primary};
   border-radius: ${({ theme }) => `${theme.Component.Radius[600]} 0 0 ${theme.Component.Radius[600]}`};
@@ -69,7 +69,7 @@ const DialogPanel = styled.div<{ $isClosing: boolean }>`
 
   overflow-y: auto;
   padding: ${({ theme }) => `${theme.Component.Spacing[500]} ${theme.Component.Spacing[550]}`};
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+  box-shadow: 0 0.5rem 1.5rem rgba(0, 0, 0, 0.2);
 
   pointer-events: auto;
 `;

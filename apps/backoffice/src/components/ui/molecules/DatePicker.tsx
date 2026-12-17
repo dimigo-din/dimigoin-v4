@@ -80,7 +80,7 @@ const Body = styled.div`
 `;
 
 const CalendarPane = styled.div`
-  width: 266px;
+  width: 16.625rem;
   display: flex;
   flex-direction: column;
   gap: ${({ theme }) => theme.Component.Spacing[300]};
@@ -89,7 +89,7 @@ const CalendarPane = styled.div`
 /** 달력 높이에 맞춰 시 · 분 목록을 늘림 */
 const TimePane = styled.div`
   position: relative;
-  width: 148px;
+  width: 9.25rem;
   border-left: 1px solid ${({ theme }) => theme.Colors.Line.Divider};
 
   > * {
@@ -129,8 +129,8 @@ const HeaderSelectWrap = styled.label`
 
 const HeaderSelect = styled.select`
   appearance: none;
-  padding: 2px 18px 2px 4px;
-  margin-left: -4px;
+  padding: 0.125rem 1.125rem 0.125rem 0.25rem;
+  margin-left: -0.25rem;
   border: 0;
   border-radius: ${({ theme }) => theme.Component.Radius[100]};
   background: transparent;
@@ -139,7 +139,7 @@ const HeaderSelect = styled.select`
   ${typo("Callout", "strong")}
 
   &:focus-visible {
-    outline: 2px solid ${({ theme }) => theme.Colors.Core.Brand.Secondary};
+    outline: 0.125rem solid ${({ theme }) => theme.Colors.Core.Brand.Secondary};
   }
 
   option {
@@ -158,8 +158,8 @@ const NavButton = styled.button`
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 28px;
-  height: 28px;
+  width: 1.75rem;
+  height: 1.75rem;
   padding: 0;
   border: 0;
   border-radius: ${({ theme }) => theme.Component.Radius[300]};
@@ -171,7 +171,7 @@ const NavButton = styled.button`
 const Grid = styled.div`
   display: grid;
   grid-template-columns: repeat(7, 1fr);
-  row-gap: 2px;
+  row-gap: 0.125rem;
 `;
 
 const Weekday = styled.span`
@@ -200,8 +200,8 @@ const Cell = styled.div<{ $range: RangePart }>`
 
 const Day = styled.button<{ $selected: boolean; $anchor: boolean; $today: boolean }>`
   ${interaction()}
-  width: 36px;
-  height: 36px;
+  width: 2.25rem;
+  height: 2.25rem;
   padding: 0;
   border: 0;
   border-radius: ${({ theme }) => theme.Component.Radius[300]};
@@ -233,7 +233,7 @@ const Day = styled.button<{ $selected: boolean; $anchor: boolean; $today: boolea
     `}
 
   &:focus-visible {
-    box-shadow: 0 0 0 2px ${({ theme }) => theme.Colors.Core.Brand.Secondary};
+    box-shadow: 0 0 0 0.125rem ${({ theme }) => theme.Colors.Core.Brand.Secondary};
   }
 
   &:disabled {

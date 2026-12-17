@@ -10,8 +10,8 @@ const Root = styled.div<{ $size: ItemListSize; $clickable: boolean }>`
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: ${({ $size }) => ($size === "Large" ? "16px" : "12px")};
-  padding: 16px 16px 16px 20px;
+  gap: ${({ $size }) => ($size === "Large" ? "1rem" : "0.75rem")};
+  padding: 1rem 1rem 1rem 1.25rem;
   border-radius: ${({ theme }) => theme.Component.Radius[400]};
   color: ${({ theme }) => theme.Colors.Content.Standard.Primary};
 
@@ -25,10 +25,10 @@ const Root = styled.div<{ $size: ItemListSize; $clickable: boolean }>`
 
 const Body = styled.div`
   flex: 1 1 auto;
-  min-width: min(160px, 100%);
+  min-width: min(10rem, 100%);
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 0.125rem;
 `;
 
 const Sub = styled.span<{ $size: ItemListSize }>`

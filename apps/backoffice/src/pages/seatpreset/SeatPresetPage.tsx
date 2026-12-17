@@ -28,7 +28,7 @@ const Wrapper = styled.div`
   height: 100%;
   width: 100%;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(300px, 30%);
+  grid-template-columns: minmax(0, 1fr) minmax(18.75rem, 30%);
   gap: ${({ theme }) => theme.Component.Spacing[500]};
   padding: ${({ theme }) => theme.Component.Spacing[550]};
 

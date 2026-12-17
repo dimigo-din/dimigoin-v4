@@ -65,7 +65,7 @@ const ApplyList = styled.div`
   @media (max-width: 900px) {
     width: 100%;
     height: auto;
-    min-height: 340px;
+    min-height: 21.25rem;
   }
 `;
 
@@ -99,7 +99,7 @@ const ApplyActions = styled.div`
 `;
 
 const TimingSelect = styled(UISelect)`
-  width: 240px;
+  width: 15rem;
 `;
 
 const InputWrapper = styled.div`

@@ -25,10 +25,10 @@ const Root = styled.div<{ $tone: ToastTone; $hasIcon: boolean }>`
   display: inline-flex;
   align-items: center;
   gap: ${({ theme }) => theme.Component.Spacing[300]};
-  min-width: 280px;
-  max-width: min(560px, calc(100vw - 32px));
-  min-height: 56px;
-  padding: ${({ $hasIcon }) => ($hasIcon ? "10px" : "10px 24px")};
+  min-width: 17.5rem;
+  max-width: min(35rem, calc(100vw - 2rem));
+  min-height: 3.5rem;
+  padding: ${({ $hasIcon }) => ($hasIcon ? "0.625rem" : "0.625rem 1.5rem")};
   border-radius: ${({ theme }) => theme.Component.Radius.circle};
   background-color: ${({ theme }) => theme.Colors.Components.Fill.Standard.Primary};
   color: ${({ theme }) => theme.Colors.Content.Standard.Primary};
@@ -41,8 +41,8 @@ const Root = styled.div<{ $tone: ToastTone; $hasIcon: boolean }>`
     return css`
       border: 1px solid ${emphasized ? solid : theme.Colors.Line.Outline};
       box-shadow:
-        0 2px 6px rgba(32, 33, 40, 0.08),
-        0 12px 32px rgba(32, 33, 40, ${theme.mode === "dark" ? 0.5 : 0.16});
+        0 0.125rem 0.375rem rgba(32, 33, 40, 0.08),
+        0 0.75rem 2rem rgba(32, 33, 40, ${theme.mode === "dark" ? 0.5 : 0.16});
     `;
   }}
 
@@ -60,7 +60,7 @@ const Root = styled.div<{ $tone: ToastTone; $hasIcon: boolean }>`
       &::after {
         content: "";
         flex-shrink: 0;
-        width: 36px;
+        width: 2.25rem;
       }
     `}
 `;
@@ -70,8 +70,8 @@ const IconBadge = styled.span<{ $tone: ToastTone }>`
   flex-shrink: 0;
   align-items: center;
   justify-content: center;
-  width: 36px;
-  height: 36px;
+  width: 2.25rem;
+  height: 2.25rem;
   border-radius: ${({ theme }) => theme.Component.Radius.circle};
   background-color: ${({ theme, $tone }) => toneColor(theme, $tone).tint};
   color: ${({ theme, $tone }) => toneColor(theme, $tone).solid};

@@ -39,6 +39,7 @@ import {
 import { EmptyState } from "../../layouts/PageLayout.tsx";
 import { useToast } from "../../providers/ToastProvider.tsx";
 import { interaction, typo } from "../../styles/mixins.ts";
+import { rem } from "../../styles/units.ts";
 import { makeid } from "../../utils/makeid.ts";
 import { seatLayoutToPng } from "../../utils/seatLayout2png.ts";
 import { ExportStayAppliesToExcel } from "../../utils/stay2excel.ts";
@@ -52,7 +53,7 @@ const Wrapper = styled.div`
   width: 100%;
 
   display: grid;
-  grid-template-columns: minmax(400px, 42%) minmax(0, 1fr);
+  grid-template-columns: minmax(25rem, 42%) minmax(0, 1fr);
   gap: ${({ theme }) => theme.Component.Spacing[500]};
   padding: ${({ theme }) => theme.Component.Spacing[550]};
 
@@ -87,7 +88,7 @@ const Area = styled.section`
 
 const ListArea = styled(Area)`
   flex: 1 1 auto;
-  min-height: 280px;
+  min-height: 17.5rem;
 `;
 
 /** 흰 카드 (회색 영역 안) */
@@ -146,7 +147,7 @@ const ApplicantList = styled.div`
 const ApplicantRow = styled.button<{ $selected: boolean }>`
   flex-shrink: 0;
   width: 100%;
-  min-height: 52px;
+  min-height: 3.25rem;
   display: flex;
   align-items: center;
   gap: ${({ theme }) => theme.Component.Spacing[200]};
@@ -157,7 +158,7 @@ const ApplicantRow = styled.button<{ $selected: boolean }>`
   cursor: pointer;
   color: ${({ theme }) => theme.Colors.Content.Standard.Primary};
   background-color: ${({ theme }) => theme.Colors.Components.Fill.Standard.Primary};
-  box-shadow: inset 0 0 0 ${({ $selected }) => ($selected ? "2px" : "0px")}
+  box-shadow: inset 0 0 0 ${({ $selected }) => ($selected ? "0.125rem" : "0px")}
     ${({ theme }) => theme.Colors.Core.Brand.Primary};
   ${interaction()}
 
@@ -208,7 +209,7 @@ const EditorActions = styled.div`
 
 const EditorEmpty = styled.div`
   flex: 1 1 auto;
-  min-height: 320px;
+  min-height: 20rem;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -220,10 +221,10 @@ const EditorEmpty = styled.div`
 `;
 
 const SeatBox = styled.div`
-  --seat-w: max(4.5dvw, 48px);
+  --seat-w: max(4.5dvw, 3rem);
 
   flex: 0 0 auto;
-  height: 260px;
+  height: 16.25rem;
   width: 100%;
   padding: ${({ theme }) => theme.Component.Spacing[200]};
   background-color: ${({ theme }) => theme.Colors.Background.Standard.Secondary};
@@ -274,7 +275,7 @@ const SeatRow = styled.div<{ $seat: string | null }>`
   }
 
   > span:hover {
-    box-shadow: inset 0 0 0 2px ${({ theme }) => theme.Colors.Core.Brand.Secondary};
+    box-shadow: inset 0 0 0 0.125rem ${({ theme }) => theme.Colors.Core.Brand.Secondary};
   }
 
   > span:active {
@@ -332,7 +333,7 @@ const RangeRow = styled.div`
 const RangeArrow = styled.div`
   display: inline-flex;
   align-items: center;
-  height: 48px;
+  height: 3rem;
   color: ${({ theme }) => theme.Colors.Content.Standard.Tertiary};
 
   @media (max-width: 900px) {
@@ -951,7 +952,7 @@ function ApplyStayPage() {
           <Card>
             <CardTitle>잔류 장소 일괄 이동</CardTitle>
             <Row style={{ flexWrap: "nowrap" }}>
-              <div style={{ flex: "0 0 120px" }}>
+              <div style={{ flex: "0 0 7.5rem" }}>
                 <UISelect
                   aria-label="학년"
                   value={currentSeatChangeGrade ? String(currentSeatChangeGrade) : ""}
@@ -1096,7 +1097,7 @@ function ApplyStayPage() {
                           grouped.push(columns.slice(i, i + 2));
                         }
                         return grouped.map((group, idx) => (
-                          <div key={idx} style={{ marginBottom: "16px" }}>
+                          <div key={idx} style={{ marginBottom: "1rem" }}>
                             {group.map((col) => {
                               const row = Array.from(
                                 { length: col.max_row },
@@ -1132,7 +1133,7 @@ function ApplyStayPage() {
                                         style={{
                                           marginRight:
                                             (seatIdx + 1) % 9 === 0 && seatIdx !== row.length - 1
-                                              ? "20px"
+                                              ? "1.25rem"
                                               : undefined,
                                         }}
                                       >
@@ -1150,7 +1151,9 @@ function ApplyStayPage() {
                         <>
                           {renderSection(seatLayout.left_columns)}
                           <SeatDivider />
-                          <div style={{ paddingLeft: "calc(9 * (var(--seat-w) + 8px) + 20px)" }}>
+                          <div
+                            style={{ paddingLeft: "calc(9 * (var(--seat-w) + 0.5rem) + 1.25rem)" }}
+                          >
                             {renderSection(seatLayout.right_columns)}
                           </div>
                         </>
@@ -1190,7 +1193,7 @@ function ApplyStayPage() {
             />
             {selectedApply.outing.length === 0 ? (
               <Card>
-                <EmptyState style={{ minHeight: 96 }}>외출 신청이 없습니다.</EmptyState>
+                <EmptyState style={{ minHeight: rem(96) }}>외출 신청이 없습니다.</EmptyState>
               </Card>
             ) : (
               selectedApply.outing.map((outing) => {

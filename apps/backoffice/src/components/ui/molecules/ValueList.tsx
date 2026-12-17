@@ -14,17 +14,17 @@ const Root = styled.div<{
   min-width: 0;
   display: flex;
   border-radius: ${({ theme }) => theme.Component.Radius[400]};
-  padding: 16px 20px;
+  padding: 1rem 1.25rem;
   ${({ $direction }) =>
     $direction === "Horizontal"
       ? css`
           align-items: center;
-          gap: 12px;
+          gap: 0.75rem;
         `
       : css`
           flex-direction: column;
           justify-content: center;
-          gap: 6px;
+          gap: 0.375rem;
         `}
 
   ${({ theme, $tone }) => {
@@ -93,7 +93,7 @@ const Content = styled.span<{ $direction: ValueListDirection; $tone: ValueListTo
 const Head = styled.div`
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 0.75rem;
   min-width: 0;
 `;
 

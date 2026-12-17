@@ -111,7 +111,7 @@ export const GradeRow = styled(RangeRow)`
 `;
 
 export const GradeLabel = styled(RangeLabel)`
-  width: 40px;
+  width: 2.5rem;
   text-align: right;
 `;
 
@@ -140,7 +140,7 @@ export const DayTime = styled.span`
 `;
 
 export const DaySelect = styled(UISelect)`
-  width: 130px;
+  width: 8.125rem;
 
   ${mobile} {
     flex: 1 1 0;
@@ -150,7 +150,7 @@ export const DaySelect = styled(UISelect)`
 `;
 
 export const HourSelect = styled(UISelect)`
-  width: 120px;
+  width: 7.5rem;
 
   ${mobile} {
     flex: 1 1 0;
@@ -160,16 +160,16 @@ export const HourSelect = styled(UISelect)`
 `;
 
 export const NameInput = styled(UIInput)`
-  flex: 0 1 320px;
+  flex: 0 1 20rem;
 `;
 
 export const PresetSelect = styled(UISelect)`
-  flex: 0 1 320px;
+  flex: 0 1 20rem;
 `;
 
 export const ListArea = styled(Area)`
   flex: 1 1 0;
-  min-height: 240px;
+  min-height: 15rem;
 `;
 
 export const ListHeader = styled.div`
@@ -190,7 +190,7 @@ export const List = styled.div`
 
 export const ListRow = styled.div<{ $selected: boolean }>`
   flex-shrink: 0;
-  min-height: 52px;
+  min-height: 3.25rem;
   display: flex;
   align-items: center;
   gap: ${({ theme }) => theme.Component.Spacing[200]};
@@ -200,7 +200,7 @@ export const ListRow = styled.div<{ $selected: boolean }>`
   cursor: pointer;
   color: ${({ theme }) => theme.Colors.Content.Standard.Primary};
   background-color: ${({ theme }) => theme.Colors.Components.Fill.Standard.Primary};
-  box-shadow: inset 0 0 0 ${({ $selected }) => ($selected ? "2px" : "0px")}
+  box-shadow: inset 0 0 0 ${({ $selected }) => ($selected ? "0.125rem" : "0px")}
     ${({ theme }) => theme.Colors.Core.Brand.Primary};
   ${interaction()}
 
@@ -227,8 +227,8 @@ export const activateOnKey = (action: () => void) => (e: React.KeyboardEvent<HTM
  * (Badge atom 의 Large 는 12px 이라 화면 디자인보다 작음)
  */
 export const RowBadge = styled(UIBadge)`
-  min-width: 80px;
-  min-height: 40px;
+  min-width: 5rem;
+  min-height: 2.5rem;
   padding: ${({ theme }) => `${theme.Component.Spacing[200]} ${theme.Component.Spacing[300]}`};
   border-radius: ${({ theme }) => theme.Component.Radius[300]};
   ${typo("Body", "strong")}
@@ -236,8 +236,8 @@ export const RowBadge = styled(UIBadge)`
 
 /** 목록 줄 안의 버튼 (삭제 등). Figma 화면: 높이 40 · Body/Strong */
 export const RowButton = styled(UIButton)`
-  min-width: 80px;
-  height: 40px;
+  min-width: 5rem;
+  height: 2.5rem;
   padding: ${({ theme }) => `${theme.Component.Spacing[200]} ${theme.Component.Spacing[300]}`};
   border-radius: ${({ theme }) => theme.Component.Radius[300]};
   ${typo("Body", "strong")}

@@ -89,7 +89,7 @@ export const PopoverSurface = styled.div`
   @keyframes picker-popover-in {
     from {
       opacity: 0;
-      transform: translateY(-4px);
+      transform: translateY(-0.25rem);
     }
   }
 
@@ -140,7 +140,7 @@ export const PopoverFooter = styled.div`
 
 export const PopoverButton = styled.button<{ $primary?: boolean }>`
   ${interaction()}
-  height: 32px;
+  height: 2rem;
   padding: 0 ${({ theme }) => theme.Component.Spacing[300]};
   border: 0;
   border-radius: ${({ theme }) => theme.Component.Radius[300]};

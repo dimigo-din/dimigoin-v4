@@ -25,7 +25,7 @@ export const Section = styled.div<{ $width: string }>`
   @media (max-width: 900px) {
     width: 100%;
     height: auto;
-    min-height: 340px;
+    min-height: 21.25rem;
   }
 `;
 
@@ -83,8 +83,8 @@ const segmentColors = {
 };
 
 export const Segment = styled.div<{ color: "Green" | "Yellow" | "Red" }>`
-  width: 80px;
-  height: 40px;
+  width: 5rem;
+  height: 2.5rem;
 
   display: inline-flex;
   justify-content: center;

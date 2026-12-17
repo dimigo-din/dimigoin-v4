@@ -47,7 +47,7 @@ const Wrapper = styled.div`
 
 const Grid = styled.div`
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(22.5rem, 1fr));
   gap: ${({ theme }) => theme.Component.Spacing[550]};
 `;
 
@@ -69,13 +69,13 @@ const Row = styled.div`
 `;
 
 const IconCell = styled.div`
-  width: 72px;
+  width: 4.5rem;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 4px;
+  gap: 0.25rem;
   color: ${({ theme }) => theme.Colors.Content.Standard.Primary};
-  font-size: 9px;
+  font-size: 0.5625rem;
   text-align: center;
   word-break: break-all;
 `;
@@ -385,8 +385,8 @@ function ColorRow() {
 const ThemedSwatchBox = styled.div<{
   $pick: (c: import("styled-components").DefaultTheme["Colors"]) => string;
 }>`
-  width: 40px;
-  height: 40px;
+  width: 2.5rem;
+  height: 2.5rem;
   border-radius: ${({ theme }) => theme.Component.Radius[300]};
   background: ${({ theme, $pick }) => $pick(theme.Colors)};
   box-shadow: inset 0 0 0 1px ${({ theme }) => theme.Colors.Line.Outline};

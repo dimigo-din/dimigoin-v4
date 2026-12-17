@@ -16,7 +16,7 @@ const Wrapper = styled.div`
 `;
 
 const Card = styled.div`
-  width: min(420px, 100%);
+  width: min(26.25rem, 100%);
   border-radius: ${({ theme }) => theme.Component.Radius[600]};
   background: ${({ theme }) => theme.Colors.Background.Standard.Secondary};
   padding: ${({ theme }) => theme.Component.Spacing[500]};

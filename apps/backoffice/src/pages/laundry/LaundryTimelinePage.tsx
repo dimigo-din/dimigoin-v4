@@ -50,7 +50,7 @@ const Wrapper = styled.div`
 
 const ControllerBox = styled.div`
   flex: 1;
-  min-width: 360px;
+  min-width: 22.5rem;
   height: 100%;
 
   display: flex;
@@ -81,7 +81,7 @@ const TimelineDetail = styled.div`
   @media (max-width: 900px) {
     width: 100%;
     height: auto;
-    min-height: 360px;
+    min-height: 22.5rem;
     padding: ${({ theme }) => theme.Component.Spacing[300]};
     overflow: visible;
   }
@@ -107,7 +107,7 @@ const Time = styled.div`
 `;
 
 const TimeInput = styled(UITimeInput)`
-  width: 150px;
+  width: 9.375rem;
 
   ${mobile} {
     width: 100%;
@@ -129,7 +129,7 @@ const MachineList = styled.div`
   gap: ${({ theme }) => theme.Component.Spacing[100]};
   margin-left: ${({ theme }) => theme.Component.Spacing[300]};
   padding-left: ${({ theme }) => theme.Component.Spacing[300]};
-  border-left: 2px solid ${({ theme }) => theme.Colors.Line.Divider};
+  border-left: 0.125rem solid ${({ theme }) => theme.Colors.Line.Divider};
 
   ${mobile} {
     margin-left: ${({ theme }) => theme.Component.Spacing[100]};
@@ -140,7 +140,7 @@ const MachineRow = styled.div`
   display: flex;
   align-items: center;
   gap: ${({ theme }) => theme.Component.Spacing[300]};
-  min-height: 40px;
+  min-height: 2.5rem;
   color: ${({ theme }) => theme.Colors.Content.Standard.Primary};
   ${typo("Callout", "regular")}
 
@@ -151,7 +151,7 @@ const MachineRow = styled.div`
 `;
 
 const AddMachineSelect = styled(UISelect)`
-  max-width: 360px;
+  max-width: 22.5rem;
 
   ${mobile} {
     max-width: none;

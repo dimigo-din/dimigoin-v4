@@ -57,13 +57,13 @@ const ToastArea = styled.div`
 `;
 
 const enter = keyframes`
-  from { opacity: 0; transform: translateY(-16px) scale(0.96); }
+  from { opacity: 0; transform: translateY(-1rem) scale(0.96); }
   to { opacity: 1; transform: translateY(0) scale(1); }
 `;
 
 const leave = keyframes`
   from { opacity: 1; transform: translateY(0) scale(1); }
-  to { opacity: 0; transform: translateY(-8px) scale(0.98); }
+  to { opacity: 0; transform: translateY(-0.5rem) scale(0.98); }
 `;
 
 const fade = keyframes`

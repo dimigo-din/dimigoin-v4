@@ -18,7 +18,7 @@ const Wrapper = styled.div`
 `;
 
 const Brand = styled.div`
-  width: min(360px, calc(100% - 32px));
+  width: min(22.5rem, calc(100% - 2rem));
   display: flex;
   flex-direction: column;
   align-items: stretch;
@@ -36,8 +36,8 @@ const Title = styled.h1`
   ${typo("Title", "strong")}
 
   > svg {
-    width: 28px;
-    height: 28px;
+    width: 1.75rem;
+    height: 1.75rem;
   }
 `;
 
@@ -45,7 +45,7 @@ const SceneryLayer = styled.div`
   position: absolute;
   left: 0;
   right: 0;
-  bottom: -2px;
+  bottom: -0.125rem;
   pointer-events: none;
 
   > svg {

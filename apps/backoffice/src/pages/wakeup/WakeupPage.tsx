@@ -11,6 +11,7 @@ import { EmptyState, PageContainer } from "../../layouts/PageLayout.tsx";
 import { useToast } from "../../providers/ToastProvider.tsx";
 import { mobile } from "../../styles/media.ts";
 import { typo } from "../../styles/mixins.ts";
+import { rem } from "../../styles/units.ts";
 
 const ContentWrapper = styled.div`
   flex: 1;
@@ -77,8 +78,8 @@ const GradeToggle = styled.button`
   }
 
   &:focus-visible {
-    outline: 2px solid ${({ theme }) => theme.Colors.Core.Brand.Secondary};
-    outline-offset: -2px;
+    outline: 0.125rem solid ${({ theme }) => theme.Colors.Core.Brand.Secondary};
+    outline-offset: -0.125rem;
   }
 
   > span:first-of-type {
@@ -147,18 +148,18 @@ const ThumbnailButton = styled.button`
 
   img {
     display: block;
-    width: 112px;
-    height: 72px;
+    width: 7rem;
+    height: 4.5rem;
     object-fit: cover;
 
     @media (max-width: 900px) {
-      width: 96px;
-      height: 64px;
+      width: 6rem;
+      height: 4rem;
     }
 
     ${mobile} {
-      width: 72px;
-      height: 48px;
+      width: 4.5rem;
+      height: 3rem;
     }
   }
 `;
@@ -284,7 +285,7 @@ function WakeupGenderSection({
                       />
                     ))
                   ) : (
-                    <EmptyState style={{ minHeight: 64 }}>신청 내역이 없습니다.</EmptyState>
+                    <EmptyState style={{ minHeight: rem(64) }}>신청 내역이 없습니다.</EmptyState>
                   )}
                 </div>
               </Collapse>

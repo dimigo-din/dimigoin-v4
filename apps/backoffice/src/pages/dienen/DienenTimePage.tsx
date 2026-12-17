@@ -16,7 +16,7 @@ const GradeGrid = styled.div`
 `;
 
 const DateInput = styled(UIDateInput)`
-  width: 240px;
+  width: 15rem;
 
   @media (max-width: 900px) {
     width: 100%;

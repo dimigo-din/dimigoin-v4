@@ -5,7 +5,7 @@ import { UIButton } from "./ui";
 
 /** Figma 화면의 바 안 버튼: 높이 40 · Body/Strong */
 const BarButton = styled(UIButton)`
-  height: 40px;
+  height: 2.5rem;
   padding: ${({ theme }) => `${theme.Component.Spacing[200]} ${theme.Component.Spacing[300]}`};
   border-radius: ${({ theme }) => theme.Component.Radius[300]};
   ${typo("Body", "strong")}
@@ -38,7 +38,7 @@ const Bar = styled.div<{ $shown: boolean }>`
     background: linear-gradient(
       to bottom,
       transparent,
-      ${({ theme }) => theme.Colors.Background.Standard.Secondary} 24px
+      ${({ theme }) => theme.Colors.Background.Standard.Secondary} 1.5rem
     );
     opacity: ${({ $shown }) => ($shown ? 1 : 0)};
     transition: opacity ${({ $shown }) => ($shown ? ENTER_MS : EXIT_MS)}ms ease;
@@ -59,7 +59,7 @@ const Inner = styled.div<{ $shown: boolean }>`
             opacity ${ENTER_MS * 0.6}ms ease-out;
         `
       : css`
-          transform: translateY(calc(100% + 40px)) scale(0.98);
+          transform: translateY(calc(100% + 2.5rem)) scale(0.98);
           opacity: 0;
           /* 숨어 있는 동안에는 클릭 · 포커스되지 않게 (사라지는 애니메이션이 끝난 뒤 숨김) */
           pointer-events: none;

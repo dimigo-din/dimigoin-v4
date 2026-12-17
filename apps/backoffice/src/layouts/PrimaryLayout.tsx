@@ -59,8 +59,8 @@ const TopBar = styled.div`
     display: flex;
     position: relative;
     align-items: center;
-    height: 56px;
-    padding: 0 16px;
+    height: 3.5rem;
+    padding: 0 1rem;
     border-bottom: 1px solid ${({ theme }) => theme.Colors.Line.Outline};
     background: ${({ theme }) => theme.Colors.Background.Standard.Primary};
   }
@@ -91,16 +91,16 @@ const RightSpacer = styled.span`
   display: none;
   ${mobile} {
     display: inline-flex;
-    width: 36px;
-    height: 36px;
+    width: 2.25rem;
+    height: 2.25rem;
     z-index: 1;
   }
 `;
 
 const SideBarHost = styled.div`
   height: 100%;
-  width: 341px;
-  flex: 0 0 341px;
+  width: 21.3125rem;
+  flex: 0 0 21.3125rem;
 
   ${mobile} {
     width: auto;

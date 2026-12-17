@@ -37,7 +37,7 @@ const TableWrapper = styled.div`
 
 const StyledTable = styled.table`
   width: 100%;
-  min-width: 640px;
+  min-width: 40rem;
   border-collapse: collapse;
   table-layout: fixed;
 
@@ -71,7 +71,7 @@ const StyledTable = styled.table`
 
 const cellField = css<{ $changed?: boolean }>`
   width: 100%;
-  height: 36px;
+  height: 2.25rem;
   padding: 0 ${({ theme }) => theme.Component.Spacing[200]};
   border: 1px solid ${({ theme }) => theme.Colors.Line.Outline};
   border-radius: ${({ theme }) => theme.Component.Radius[300]};

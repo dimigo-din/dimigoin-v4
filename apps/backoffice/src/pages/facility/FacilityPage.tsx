@@ -33,6 +33,7 @@ import {
 import { EmptyState, Panel } from "../../layouts/PageLayout.tsx";
 import { useToast } from "../../providers/ToastProvider.tsx";
 import { typo } from "../../styles/mixins.ts";
+import { rem } from "../../styles/units.ts";
 
 // ─── Layout ──────────────────────────────────────────────────────────────────
 
@@ -73,7 +74,7 @@ const ReportListContainer = styled.div`
   @media (max-width: 900px) {
     width: 100%;
     height: auto;
-    min-height: 340px;
+    min-height: 21.25rem;
   }
 `;
 
@@ -97,7 +98,7 @@ const ReportRow = styled(UIItemList)<{ $selected: boolean }>`
   flex: 0 0 auto;
   background-color: ${({ theme, $selected }) =>
     $selected ? theme.Colors.Core.Brand.Tertiary : theme.Colors.Components.Fill.Standard.Primary};
-  box-shadow: inset 0 0 0 ${({ $selected }) => ($selected ? "2px" : "1px")}
+  box-shadow: inset 0 0 0 ${({ $selected }) => ($selected ? "0.125rem" : "1px")}
     ${({ theme, $selected }) => ($selected ? theme.Colors.Core.Brand.Primary : theme.Colors.Line.Outline)};
 `;
 
@@ -174,8 +175,8 @@ const ImageRow = styled.div`
 const ImageWrapper = styled.div`
   position: relative;
   flex-shrink: 0;
-  width: 96px;
-  height: 96px;
+  width: 6rem;
+  height: 6rem;
   border-radius: ${({ theme }) => theme.Component.Radius[300]};
   overflow: hidden;
   background-color: ${({ theme }) => theme.Colors.Components.Fill.Standard.Secondary};
@@ -200,8 +201,8 @@ const ImagePlaceholder = styled.div`
 
 const ImageDeleteBtn = styled(UIIconButton)`
   position: absolute;
-  top: 4px;
-  right: 4px;
+  top: 0.25rem;
+  right: 0.25rem;
 `;
 
 // ─── Comments ─────────────────────────────────────────────────────────────────
@@ -621,7 +622,7 @@ function FacilityPage() {
               />
               <CommentList>
                 {selectedReport.comment.length === 0 ? (
-                  <EmptyState style={{ minHeight: 64 }}>댓글이 없습니다.</EmptyState>
+                  <EmptyState style={{ minHeight: rem(64) }}>댓글이 없습니다.</EmptyState>
                 ) : (
                   selectedReport.comment.map((c) => (
                     <Comment

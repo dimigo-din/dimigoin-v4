@@ -1,3 +1,5 @@
+import { rem } from "../units.ts";
+
 /**
  * Factory 94 — Foundation / Typography
  *
@@ -30,8 +32,8 @@ interface TypeScale {
 }
 
 const scale = (size: number, lineHeight: number, trackingPercent: number): TypeScale => ({
-  size: `${size}px`,
-  lineHeight: `${lineHeight}px`,
+  size: rem(size),
+  lineHeight: rem(lineHeight),
   letterSpacing: `${trackingPercent / 100}em`,
   weight: fontWeight,
 });

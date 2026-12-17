@@ -14,6 +14,7 @@ import { UIControl, UITextButton } from "../../components/ui";
 import { useToast } from "../../providers/ToastProvider.tsx";
 import { mobile } from "../../styles/media.ts";
 import { interaction, typo } from "../../styles/mixins.ts";
+import { rem } from "../../styles/units.ts";
 import { getErrorMessage } from "../../utils/error.ts";
 import {
   allSeats,
@@ -93,7 +94,7 @@ const ZoneButton = styled.button<{ $fg: string; $bg: string; $active: boolean }>
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 2px;
+  gap: 0.125rem;
   padding: ${({ theme }) => `${theme.Component.Spacing[200]} ${theme.Component.Spacing[300]}`};
   border: 0;
   border-radius: ${({ theme }) => theme.Component.Radius[300]};
@@ -101,7 +102,7 @@ const ZoneButton = styled.button<{ $fg: string; $bg: string; $active: boolean }>
   text-align: left;
   background-color: ${({ $bg, $active, theme }) =>
     $active ? $bg : theme.Colors.Components.Fill.Standard.Secondary};
-  box-shadow: inset 0 0 0 ${({ $active }) => ($active ? "2px" : "1px")}
+  box-shadow: inset 0 0 0 ${({ $active }) => ($active ? "0.125rem" : "1px")}
     ${({ $fg, $active, theme }) => ($active ? $fg : theme.Colors.Line.Outline)};
   color: ${({ theme }) => theme.Colors.Content.Standard.Primary};
   ${interaction()}
@@ -115,8 +116,8 @@ const ZoneButton = styled.button<{ $fg: string; $bg: string; $active: boolean }>
 
   > strong::before {
     content: "";
-    width: 10px;
-    height: 10px;
+    width: 0.625rem;
+    height: 0.625rem;
     border-radius: ${({ theme }) => theme.Component.Radius.circle};
     background-color: ${({ $fg }) => $fg};
   }
@@ -155,7 +156,7 @@ const Section = styled.div<{ $offset?: number }>`
   flex-direction: column;
   gap: ${({ theme }) => theme.Component.Spacing[100]};
   width: max-content;
-  padding-left: ${({ $offset }) => ($offset ? `${$offset}px` : 0)};
+  padding-left: ${({ $offset }) => ($offset ? rem($offset) : 0)};
 
   & + & {
     margin-top: ${({ theme }) => theme.Component.Spacing[400]};
@@ -171,12 +172,12 @@ const PairGap = styled.div`
 const SeatRowEl = styled.div`
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: 0.25rem;
 `;
 
 const RowLabel = styled.button`
-  width: 28px;
-  height: 36px;
+  width: 1.75rem;
+  height: 2.25rem;
   flex-shrink: 0;
   border: 0;
   border-radius: ${({ theme }) => theme.Component.Radius[200]};
@@ -199,10 +200,10 @@ const SeatCell = styled.div<{
   $previewColor: string;
 }>`
   position: relative;
-  width: ${CELL_W}px;
-  height: 36px;
+  width: ${rem(CELL_W)};
+  height: 2.25rem;
   flex-shrink: 0;
-  margin-right: ${({ $blockEnd }) => ($blockEnd ? `${BLOCK_GAP}px` : 0)};
+  margin-right: ${({ $blockEnd }) => ($blockEnd ? rem(BLOCK_GAP) : 0)};
   display: flex;
   align-items: center;
   justify-content: center;
@@ -213,7 +214,7 @@ const SeatCell = styled.div<{
     $fg && $bg
       ? css`
           background-color: ${$bg};
-          box-shadow: inset 0 0 0 2px ${$fg};
+          box-shadow: inset 0 0 0 0.125rem ${$fg};
           color: ${$fg};
           font-weight: ${theme.Font.Caption.weight.strong};
         `
@@ -230,14 +231,14 @@ const SeatCell = styled.div<{
   ${({ $preview, $previewColor, theme }) =>
     $preview === "add"
       ? css`
-          outline: 2px dashed ${$previewColor};
-          outline-offset: -2px;
+          outline: 0.125rem dashed ${$previewColor};
+          outline-offset: -0.125rem;
           background-color: ${theme.Colors.Components.Interaction.Pressed};
         `
       : $preview === "remove"
         ? css`
-            outline: 2px dashed ${theme.Colors.Core.Status.Negative};
-            outline-offset: -2px;
+            outline: 0.125rem dashed ${theme.Colors.Core.Status.Negative};
+            outline-offset: -0.125rem;
             opacity: 0.45;
           `
         : ""}
@@ -245,17 +246,17 @@ const SeatCell = styled.div<{
 
 const Dots = styled.span`
   position: absolute;
-  left: 3px;
-  right: 3px;
-  bottom: 3px;
+  left: 0.1875rem;
+  right: 0.1875rem;
+  bottom: 0.1875rem;
   display: flex;
   justify-content: center;
-  gap: 2px;
+  gap: 0.125rem;
   pointer-events: none;
 
   > i {
-    width: 5px;
-    height: 5px;
+    width: 0.3125rem;
+    height: 0.3125rem;
     border-radius: ${({ theme }) => theme.Component.Radius.circle};
   }
 `;

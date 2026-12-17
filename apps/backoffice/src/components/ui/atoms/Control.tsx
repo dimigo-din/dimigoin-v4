@@ -23,13 +23,13 @@ const Root = styled.button<{ $kind: ControlKind; $checked: boolean }>`
   border: 0;
   background: transparent;
   cursor: pointer;
-  width: ${({ $kind }) => ($kind === "Toggle" ? "44px" : "24px")};
-  height: 24px;
+  width: ${({ $kind }) => ($kind === "Toggle" ? "2.75rem" : "1.5rem")};
+  height: 1.5rem;
   border-radius: ${({ theme, $kind }) =>
     $kind === "Toggle" || $kind === "Radio" || $kind === "Heart" || $kind === "Star"
       ? theme.Component.Radius[500]
       : theme.Component.Radius[200]};
-  ${({ $kind }) => ($kind === "Toggle" ? "" : interaction("-2px"))}
+  ${({ $kind }) => ($kind === "Toggle" ? "" : interaction("-0.125rem"))}
 
   &:disabled {
     opacity: 0.3;
@@ -50,9 +50,9 @@ const Glyph = styled.span<{ $tone: "off" | "accent" | "pink" | "yellow" }>`
 `;
 
 const Box = styled.span<{ $checked: boolean }>`
-  width: 24px;
-  height: 24px;
-  padding: 2px;
+  width: 1.5rem;
+  height: 1.5rem;
+  padding: 0.125rem;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -70,8 +70,8 @@ const Box = styled.span<{ $checked: boolean }>`
 `;
 
 const Radio = styled.span<{ $checked: boolean }>`
-  width: 24px;
-  height: 24px;
+  width: 1.5rem;
+  height: 1.5rem;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -87,8 +87,8 @@ const Radio = styled.span<{ $checked: boolean }>`
 
   &::after {
     content: "";
-    width: 10px;
-    height: 10px;
+    width: 0.625rem;
+    height: 0.625rem;
     border-radius: ${({ theme }) => theme.Component.Radius[300]};
     background-color: ${({ theme, $checked }) => ($checked ? theme.Colors.Solid.White : "transparent")};
   }
@@ -96,8 +96,8 @@ const Radio = styled.span<{ $checked: boolean }>`
 
 const Track = styled.span<{ $checked: boolean }>`
   position: relative;
-  width: 44px;
-  height: 24px;
+  width: 2.75rem;
+  height: 1.5rem;
   border-radius: ${({ theme }) => theme.Component.Radius.circle};
   background-color: ${({ theme, $checked }) =>
     $checked ? theme.Colors.Core.Brand.Primary : theme.Colors.Components.Translucent.Primary};
@@ -106,13 +106,13 @@ const Track = styled.span<{ $checked: boolean }>`
   &::after {
     content: "";
     position: absolute;
-    top: 2px;
-    left: ${({ $checked }) => ($checked ? "22px" : "2px")};
-    width: 20px;
-    height: 20px;
+    top: 0.125rem;
+    left: ${({ $checked }) => ($checked ? "1.375rem" : "0.125rem")};
+    width: 1.25rem;
+    height: 1.25rem;
     border-radius: ${({ theme }) => theme.Component.Radius.circle};
     background-color: ${({ theme }) => theme.Colors.Solid.White};
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+    box-shadow: 0 1px 0.1875rem rgba(0, 0, 0, 0.12);
     transition: left 160ms ease;
   }
 `;

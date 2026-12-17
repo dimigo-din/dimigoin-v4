@@ -19,7 +19,7 @@ const Root = styled.div`
 
 const Title = styled.label`
   display: block;
-  padding: 0 4px 8px;
+  padding: 0 0.25rem 0.5rem;
   color: ${({ theme }) => theme.Colors.Content.Standard.Secondary};
   ${typo("Callout", "regular")}
 `;
@@ -32,7 +32,7 @@ const Row = styled.div`
 
 const Sub = styled.p<{ $error: boolean }>`
   margin: 0;
-  padding: 8px 4px 0;
+  padding: 0.5rem 0.25rem 0;
   color: ${({ theme, $error }) =>
     $error ? theme.Colors.Core.Status.Negative : theme.Colors.Content.Standard.Quaternary};
   ${typo("Footnote", "weak")}

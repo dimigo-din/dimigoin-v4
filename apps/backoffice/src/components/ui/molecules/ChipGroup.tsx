@@ -29,7 +29,7 @@ const Root = styled.div<{ $columns: number; $narrowColumns: number }>`
   gap: ${({ theme }) => theme.Component.Spacing[150]};
 
   /* 좁은 패널에서는 줄 수를 늘리되 칸 폭은 균등하게 유지 */
-  @container (max-width: 360px) {
+  @container (max-width: 22.5rem) {
     grid-template-columns: repeat(${({ $narrowColumns }) => $narrowColumns}, minmax(0, 1fr));
   }
 

@@ -72,7 +72,7 @@ const Wrapper = styled.div`
   height: 100%;
   width: 100%;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(320px, 36%);
+  grid-template-columns: minmax(0, 1fr) minmax(20rem, 36%);
   gap: ${({ theme }) => theme.Component.Spacing[500]};
   padding: ${({ theme }) => theme.Component.Spacing[550]};
 
@@ -115,7 +115,7 @@ const PermissionRow = styled.label`
     min-width: 0;
     display: flex;
     flex-direction: column;
-    gap: 2px;
+    gap: 0.125rem;
   }
 `;
 
@@ -134,7 +134,7 @@ const UserText = styled.div`
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 0.125rem;
 
   > strong,
   > small {
@@ -170,7 +170,7 @@ const Profile = styled(Card)`
 `;
 
 const ProfileFields = styled.dl`
-  flex: 1 1 320px;
+  flex: 1 1 20rem;
   min-width: 0;
   margin: 0;
   display: grid;

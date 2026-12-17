@@ -51,7 +51,7 @@ export const Toolbar = styled.div`
 
 /** 빈 상태 / 로딩 안내 */
 export const EmptyState = styled.div`
-  min-height: 160px;
+  min-height: 10rem;
   display: flex;
   align-items: center;
   justify-content: center;

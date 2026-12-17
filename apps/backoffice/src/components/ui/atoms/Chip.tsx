@@ -64,10 +64,10 @@ const Root = styled.button<{ $tone: ChipTone; $selected: boolean }>`
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  height: 32px;
-  min-width: 32px;
-  padding: 6px 12px;
-  gap: 6px;
+  height: 2rem;
+  min-width: 2rem;
+  padding: 0.375rem 0.75rem;
+  gap: 0.375rem;
   border: 0;
   border-radius: ${({ theme }) => theme.Component.Radius[300]};
   white-space: nowrap;

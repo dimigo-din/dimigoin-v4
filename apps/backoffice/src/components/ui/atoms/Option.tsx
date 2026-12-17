@@ -8,7 +8,7 @@ const Root = styled.button<{ $active: boolean }>`
   align-items: center;
   justify-content: center;
   min-width: 0;
-  padding: 11px 15px;
+  padding: 0.6875rem 0.9375rem;
   border-radius: ${({ theme }) => theme.Component.Radius[300]};
   border: 1px solid ${({ theme }) => theme.Colors.Line.Outline};
   background-color: ${({ theme }) => theme.Colors.Components.Fill.Standard.Primary};
